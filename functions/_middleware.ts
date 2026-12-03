@@ -1,20 +1,25 @@
 /**
  * テスト環境（Cloudflare Pages）全体の入口。
  *
- * - Discordでログインし、指定したサーバー（DISCORD_GUILD_ID）のメンバーだけがサイトを見られる。
+ * - PhosSSO（Phos'Prism共通のログイン窓口。DiscordアカウントでログインするOpenID Connect）で
+ *   ログインした人だけがサイトを見られる。サーバーへの参加などの条件は PhosSSO 側で確かめる。
  * - ニュースの管理画面（/admin/）が使う、GitHubログインの受け渡し（/auth/github）もここで行う。
- * - Discordの設定がまだない間は、これまでのBasic認証で守る（切り替えの途中で入れなくならないように）。
+ * - PhosSSO の設定がまだない間は、これまでのBasic認証で守る（切り替えの途中で入れなくならないように）。
  * - Accept: text/markdown のリクエストには、ページのMarkdown版を返す。
  *
  * 秘密の値はすべて Cloudflare Pages の環境変数（Secret）に置く。コードやGitには書かない。
  */
 
+import * as oauth from 'oauth4webapi';
+
 interface Env {
   BASIC_AUTH_USER?: string;
   BASIC_AUTH_PASSWORD?: string;
-  DISCORD_CLIENT_ID?: string;
-  DISCORD_CLIENT_SECRET?: string;
-  DISCORD_GUILD_ID?: string;
+  /** PhosSSO の Issuer。省略時は https://sso.phosprism.com */
+  PHOSSSO_ISSUER?: string;
+  PHOSSSO_CLIENT_ID?: string;
+  /** 秘密クライアントとして登録した場合だけ。公開クライアントなら不要 */
+  PHOSSSO_CLIENT_SECRET?: string;
   /** ログイン状態のクッキーに署名する、長いランダムな文字列 */
   SESSION_SECRET?: string;
   GITHUB_CLIENT_ID?: string;
@@ -36,7 +41,7 @@ interface Session {
 
 const SESSION_COOKIE = 'pp_session';
 const STATE_COOKIE = 'pp_oauth_state';
-// ログインし直すまでの期間。過ぎるとDiscordで、まだサーバーのメンバーかを確かめ直す
+// ログインし直すまでの期間。過ぎると PhosSSO で、まだ条件を満たしているかを確かめ直す
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const STATE_SECONDS = 60 * 10;
 
@@ -133,125 +138,188 @@ const readSession = async (request: Request, env: Env): Promise<Session | undefi
   }
 };
 
-/** OAuthの往復で、こちらから始めたログインかを確かめるための値（state）を保存する */
-const startOAuth = async (env: Env, returnPath: string) => {
-  const state = randomToken();
-  const payload = `${state}.${toBase64Url(encoder.encode(returnPath))}`;
-  return {
-    state,
-    cookie: cookie(
-      STATE_COOKIE,
-      `${payload}.${await hmac(env.SESSION_SECRET!, payload)}`,
-      STATE_SECONDS,
-    ),
-  };
+interface OAuthState {
+  state: string;
+  returnPath: string;
+  nonce?: string;
+  codeVerifier?: string;
+}
+
+/**
+ * OAuthの往復で使う値（state、nonce、PKCEのcode_verifier、戻り先）を、署名したクッキーに入れておく。
+ * 10分で消え、受け取ったら消す。
+ */
+const startOAuth = async (env: Env, data: OAuthState) => {
+  const payload = toBase64Url(encoder.encode(JSON.stringify(data)));
+  return cookie(
+    STATE_COOKIE,
+    `${payload}.${await hmac(env.SESSION_SECRET!, payload)}`,
+    STATE_SECONDS,
+  );
 };
 
-const finishOAuth = async (request: Request, env: Env) => {
-  const url = new URL(request.url);
-  const [state, encodedReturn, signature] = getCookie(request, STATE_COOKIE)?.split('.') ?? [];
-  const expected =
-    state && encodedReturn ? await hmac(env.SESSION_SECRET!, `${state}.${encodedReturn}`) : '';
-  if (
-    !state ||
-    !signature ||
-    !safeEqual(signature, expected) ||
-    url.searchParams.get('state') !== state
-  )
+const readOAuthState = async (request: Request, env: Env): Promise<OAuthState | undefined> => {
+  const [payload, signature] = getCookie(request, STATE_COOKIE)?.split('.') ?? [];
+  if (!payload || !signature) return;
+  if (!safeEqual(signature, await hmac(env.SESSION_SECRET!, payload))) return;
+  try {
+    const data = JSON.parse(new TextDecoder().decode(fromBase64Url(payload))) as OAuthState;
+    return { ...data, returnPath: safeReturnPath(data.returnPath) };
+  } catch {
     return;
-  return {
-    code: url.searchParams.get('code'),
-    returnPath: safeReturnPath(new TextDecoder().decode(fromBase64Url(encodedReturn))),
-  };
+  }
 };
 
 const clearState = cookie(STATE_COOKIE, '', 0);
 
-/* ---------- Discordログイン ---------- */
+/* ---------- PhosSSO（Discordアカウントでのログイン） ---------- */
 
-const discordConfigured = (env: Env) =>
-  Boolean(
-    env.DISCORD_CLIENT_ID &&
-    env.DISCORD_CLIENT_SECRET &&
-    env.DISCORD_GUILD_ID &&
-    env.SESSION_SECRET,
+// PhosSSO は標準の OpenID Connect プロバイダー。サーバーへの参加などの条件は PhosSSO 側でログインのたびに確かめる。
+// 実装は oauth4webapi に任せ、state・nonce・PKCE(S256)・IDトークンの署名と iss/aud/exp/nonce を検証する。
+const DEFAULT_ISSUER = 'https://sso.phosprism.com';
+
+const ssoConfigured = (env: Env) => Boolean(env.PHOSSSO_CLIENT_ID && env.SESSION_SECRET);
+
+const ssoRedirectUri = (request: Request) => new URL('/auth/callback', request.url).href;
+
+const ssoClient = (env: Env): oauth.Client => ({ client_id: env.PHOSSSO_CLIENT_ID! });
+
+// シークレットがあれば秘密クライアント（client_secret_basic）、なければ公開クライアント（PKCEのみ）
+const ssoClientAuth = (env: Env) =>
+  env.PHOSSSO_CLIENT_SECRET ? oauth.ClientSecretBasic(env.PHOSSSO_CLIENT_SECRET) : oauth.None();
+
+// Discovery の結果は、同じWorkerが動いている間だけ覚えておく
+let cachedServer: { issuer: string; server: Promise<oauth.AuthorizationServer> } | undefined;
+
+const getServer = (env: Env) => {
+  const issuer = env.PHOSSSO_ISSUER || DEFAULT_ISSUER;
+  if (cachedServer?.issuer !== issuer) {
+    const issuerUrl = new URL(issuer);
+    const server = oauth
+      .discoveryRequest(issuerUrl, { algorithm: 'oidc' })
+      .then((response) => oauth.processDiscoveryResponse(issuerUrl, response));
+    server.catch(() => {
+      cachedServer = undefined;
+    });
+    cachedServer = { issuer, server };
+  }
+  return cachedServer.server;
+};
+
+const loginFailedPage = (message: string, status = 400) =>
+  page(
+    'ログインできませんでした',
+    `<p>${escapeHtml(message)}</p><a href="/auth/login">もう一度ログインする</a>`,
+    status,
+    { 'Set-Cookie': clearState },
   );
 
-const discordRedirectUri = (request: Request) =>
-  new URL('/auth/discord/callback', request.url).href;
-
-const discordLogin = async (request: Request, env: Env) => {
-  const returnPath = safeReturnPath(new URL(request.url).searchParams.get('return'));
-  const { state, cookie: stateCookie } = await startOAuth(env, returnPath);
-  const authorizeUrl = `https://discord.com/oauth2/authorize?${new URLSearchParams({
-    response_type: 'code',
-    client_id: env.DISCORD_CLIENT_ID!,
-    // identify: 名前の表示、guilds.members.read: 指定したサーバーのメンバーかの確認
-    scope: 'identify guilds.members.read',
-    redirect_uri: discordRedirectUri(request),
+const ssoLogin = async (request: Request, env: Env) => {
+  const server = await getServer(env);
+  const state = oauth.generateRandomState();
+  const nonce = oauth.generateRandomNonce();
+  const codeVerifier = oauth.generateRandomCodeVerifier();
+  const stateCookie = await startOAuth(env, {
     state,
-    prompt: 'none',
-  })}`;
+    nonce,
+    codeVerifier,
+    returnPath: safeReturnPath(new URL(request.url).searchParams.get('return')),
+  });
+
+  const authorizeUrl = new URL(server.authorization_endpoint!);
+  authorizeUrl.search = new URLSearchParams({
+    response_type: 'code',
+    client_id: env.PHOSSSO_CLIENT_ID!,
+    redirect_uri: ssoRedirectUri(request),
+    scope: 'openid profile',
+    state,
+    nonce,
+    code_challenge: await oauth.calculatePKCECodeChallenge(codeVerifier),
+    code_challenge_method: 'S256',
+  }).toString();
+
   return new Response(null, {
     status: 302,
-    headers: { Location: authorizeUrl, 'Set-Cookie': stateCookie, ...noIndexHeaders },
+    headers: { Location: authorizeUrl.href, 'Set-Cookie': stateCookie, ...noIndexHeaders },
   });
 };
 
-const discordCallback = async (request: Request, env: Env) => {
-  const oauth = await finishOAuth(request, env);
-  const retry = `<p>もう一度ログインしてください。</p><a href="/auth/discord/login">Discordでログイン</a>`;
-  if (!oauth?.code)
-    return page('ログインできませんでした', retry, 400, { 'Set-Cookie': clearState });
-
-  const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: env.DISCORD_CLIENT_ID!,
-      client_secret: env.DISCORD_CLIENT_SECRET!,
-      grant_type: 'authorization_code',
-      code: oauth.code,
-      redirect_uri: discordRedirectUri(request),
-    }),
-  });
-  const token = (await tokenResponse.json().catch(() => ({}))) as { access_token?: string };
-  if (!tokenResponse.ok || !token.access_token) {
-    return page('ログインできませんでした', retry, 400, { 'Set-Cookie': clearState });
+const ssoCallback = async (request: Request, env: Env) => {
+  const saved = await readOAuthState(request, env);
+  if (!saved?.nonce || !saved.codeVerifier) {
+    return loginFailedPage('ログインの途中で時間が経ちすぎたか、別の画面から戻ってきました。');
   }
 
-  // サーバーのメンバーでなければ 404 が返る
-  const memberResponse = await fetch(
-    `https://discord.com/api/users/@me/guilds/${env.DISCORD_GUILD_ID}/member`,
-    { headers: { Authorization: `Bearer ${token.access_token}` } },
-  );
-  if (!memberResponse.ok) {
-    return page(
-      '閲覧できません',
-      '<p>このテスト環境は、Phos\'PrismのDiscordサーバーに参加している人だけが見られます。</p><a href="/auth/discord/login">別のアカウントでログイン</a>',
-      403,
-      { 'Set-Cookie': clearState },
+  const server = await getServer(env);
+  const client = ssoClient(env);
+  let params: URLSearchParams;
+  try {
+    // state と、認可レスポンスの iss を確かめる。error が付いていれば AuthorizationResponseError になる
+    params = oauth.validateAuthResponse(server, client, new URL(request.url), saved.state);
+  } catch (error) {
+    if (error instanceof oauth.AuthorizationResponseError) {
+      // PhosSSO の条件を満たさなかった人や、同意画面で「やめる」を選んだ人は access_denied で戻ってくる
+      return loginFailedPage(
+        error.error === 'access_denied'
+          ? "このテスト環境は、Phos'Prismのメンバーだけが見られます。"
+          : 'ログインの途中で問題が起きました。',
+        error.error === 'access_denied' ? 403 : 400,
+      );
+    }
+    return loginFailedPage('ログインの途中で問題が起きました。');
+  }
+
+  let claims: oauth.IDToken | undefined;
+  try {
+    const response = await oauth.authorizationCodeGrantRequest(
+      server,
+      client,
+      ssoClientAuth(env),
+      params,
+      ssoRedirectUri(request),
+      saved.codeVerifier,
     );
+    const result = await oauth.processAuthorizationCodeResponse(server, client, response, {
+      expectedNonce: saved.nonce,
+      requireIdToken: true,
+    });
+    // IDトークンのRS256署名を、PhosSSO の JWKS で確かめる
+    await oauth.validateApplicationLevelSignature(server, response);
+    claims = oauth.getValidatedIdTokenClaims(result);
+  } catch {
+    return loginFailedPage('ログインの確認に失敗しました。');
   }
-  const member = (await memberResponse.json()) as {
-    nick?: string;
-    user?: { id: string; global_name?: string; username: string };
-  };
-  const session = await createSession(env, {
-    id: member.user?.id ?? '',
-    name: member.nick ?? member.user?.global_name ?? member.user?.username ?? '',
-  });
+  if (!claims?.sub) return loginFailedPage('ログインの確認に失敗しました。');
 
-  const headers = new Headers({ Location: oauth.returnPath, ...noIndexHeaders });
+  // ユーザーは sub（DiscordのユーザーID）で識別する。表示名は変わるので、表示にだけ使う
+  const session = await createSession(env, {
+    id: claims.sub,
+    name: typeof claims.name === 'string' ? claims.name : '',
+  });
+  const headers = new Headers({ Location: saved.returnPath, ...noIndexHeaders });
   headers.append('Set-Cookie', clearState);
   headers.append('Set-Cookie', cookie(SESSION_COOKIE, session, SESSION_SECONDS));
   return new Response(null, { status: 302, headers });
 };
 
-const logout = () =>
-  page('ログアウトしました', '<a href="/auth/discord/login">もう一度ログイン</a>', 200, {
-    'Set-Cookie': cookie(SESSION_COOKIE, '', 0),
+/** テスト環境のログイン状態を消し、PhosSSO からもログアウトする */
+const ssoLogout = async (request: Request, env: Env) => {
+  const server = await getServer(env).catch(() => undefined);
+  const location = server?.end_session_endpoint
+    ? `${server.end_session_endpoint}?${new URLSearchParams({
+        client_id: env.PHOSSSO_CLIENT_ID!,
+        post_logout_redirect_uri: new URL('/', request.url).href,
+      })}`
+    : '/';
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location,
+      'Set-Cookie': cookie(SESSION_COOKIE, '', 0),
+      ...noIndexHeaders,
+    },
   });
+};
 
 /* ---------- 管理画面（Sveltia CMS）用のGitHubログイン ---------- */
 
@@ -265,7 +333,8 @@ const githubLogin = async (request: Request, env: Env) => {
       503,
     );
   }
-  const { state, cookie: stateCookie } = await startOAuth(env, '/admin/');
+  const state = randomToken();
+  const stateCookie = await startOAuth(env, { state, returnPath: '/admin/' });
   const authorizeUrl = `https://github.com/login/oauth/authorize?${new URLSearchParams({
     client_id: env.GITHUB_CLIENT_ID,
     // リポジトリは公開なので、公開リポジトリへの書き込み権限だけを求める
@@ -308,8 +377,11 @@ window.opener?.postMessage('authorizing:github', origin);
 };
 
 const githubCallback = async (request: Request, env: Env) => {
-  const oauth = await finishOAuth(request, env);
-  if (!oauth?.code) return githubResultPage('error', { error: 'ログインをやり直してください。' });
+  const saved = await readOAuthState(request, env);
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code');
+  if (!saved || url.searchParams.get('state') !== saved.state || !code)
+    return githubResultPage('error', { error: 'ログインをやり直してください。' });
 
   const tokenResponse = await fetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
@@ -317,7 +389,7 @@ const githubCallback = async (request: Request, env: Env) => {
     body: JSON.stringify({
       client_id: env.GITHUB_CLIENT_ID,
       client_secret: env.GITHUB_CLIENT_SECRET,
-      code: oauth.code,
+      code,
       redirect_uri: githubRedirectUri(request),
     }),
   });
@@ -327,7 +399,7 @@ const githubCallback = async (request: Request, env: Env) => {
   return githubResultPage('success', { token: token.access_token, provider: 'github' });
 };
 
-/* ---------- Basic認証（Discordの設定が入るまでの間だけ） ---------- */
+/* ---------- Basic認証（PhosSSOの設定が入るまでの間だけ） ---------- */
 
 const basicAuthorized = (request: Request, env: Env) => {
   const authorization = request.headers.get('Authorization');
@@ -383,10 +455,17 @@ const getMarkdownResponse = async (request: Request, env: Env) => {
 export const onRequest = async ({ request, env, next }: PagesContext) => {
   const url = new URL(request.url);
 
-  if (discordConfigured(env)) {
-    if (url.pathname === '/auth/discord/login') return discordLogin(request, env);
-    if (url.pathname === '/auth/discord/callback') return discordCallback(request, env);
-    if (url.pathname === '/auth/logout') return logout();
+  if (ssoConfigured(env)) {
+    try {
+      if (url.pathname === '/auth/login') return await ssoLogin(request, env);
+      if (url.pathname === '/auth/callback') return await ssoCallback(request, env);
+      if (url.pathname === '/auth/logout') return await ssoLogout(request, env);
+    } catch {
+      return loginFailedPage(
+        'ログイン窓口（PhosSSO）につながりませんでした。少し待ってからもう一度お試しください。',
+        502,
+      );
+    }
 
     const session = await readSession(request, env);
     if (!session) {
@@ -394,7 +473,7 @@ export const onRequest = async ({ request, env, next }: PagesContext) => {
       const isNavigation =
         request.method === 'GET' && request.headers.get('Sec-Fetch-Dest') !== 'image';
       if (isNavigation && (request.headers.get('Accept') ?? '').includes('text/html')) {
-        const login = `/auth/discord/login?${new URLSearchParams({ return: `${url.pathname}${url.search}` })}`;
+        const login = `/auth/login?${new URLSearchParams({ return: `${url.pathname}${url.search}` })}`;
         return new Response(null, { status: 302, headers: { Location: login, ...noIndexHeaders } });
       }
       return new Response('Authentication required.', { status: 401, headers: noIndexHeaders });
