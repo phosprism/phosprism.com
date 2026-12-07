@@ -4,6 +4,7 @@ import { members } from '../data/members';
 import { labels } from '../data/labels';
 import { assertUniqueNewsSlugs, getNewsSlug } from '../utils/newsSlug';
 import { getNewsByLabel, newsListHref, pageCount } from '../utils/newsPages';
+import { isPublished } from '../utils/drafts';
 
 type SitemapEntry = {
   path: string;
@@ -29,7 +30,7 @@ const toDate = (date: Date) => date.toISOString().slice(0, 10);
 
 export const GET: APIRoute = async ({ site }) => {
   const baseUrl = site ?? new URL('https://phosprism.com');
-  const articles = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const articles = (await getCollection('news', isPublished)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   assertUniqueNewsSlugs(articles);
 
   // /news/ は staticPages に含まれるので、それ以外のレーベル別一覧を追加する

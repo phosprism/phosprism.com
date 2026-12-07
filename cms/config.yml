@@ -38,9 +38,21 @@ collections:
     slug: '{{fields.slug}}'
     identifier_field: title
     sortable_fields: [date, title]
-    view_filters: []
+    view_filters:
+      - label: 下書き
+        field: draft
+        pattern: true
+      - label: 公開中
+        field: draft
+        pattern: false
     preview_path: 'news/{{fields.slug}}/'
     fields:
+      - name: draft
+        label: 下書き
+        widget: boolean
+        default: false
+        required: false
+        hint: チェックを付けると本番には出ません（テスト環境では「DRAFT」の印付きで表示されます）。公開するときはチェックを外して保存します。
       - name: title
         label: タイトル
         widget: string
@@ -112,7 +124,20 @@ collections:
       path: {}
     # 一覧の「編集」から表形式で複数のイベントをまとめて直し、1回のコミットで保存できる
     bulk_edit: true
+    view_filters:
+      - label: 下書き
+        field: draft
+        pattern: true
+      - label: 公開中
+        field: draft
+        pattern: false
     fields:
+      - name: draft
+        label: 下書き
+        widget: boolean
+        default: false
+        required: false
+        hint: チェックを付けると本番には出ません（テスト環境では「DRAFT」の印付きで表示されます）。公開するときはチェックを外して保存します。
       - name: title
         label: イベント名
         widget: string

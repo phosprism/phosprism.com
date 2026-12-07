@@ -84,11 +84,15 @@ for (const name of files) {
   const source = await readFile(file, 'utf8');
   const frontmatter = source.match(/^---\n([\s\S]*?)\n---/);
   if (!frontmatter) continue;
-  if (/^shortUrl:/m.test(frontmatter[1])) {
+  // 管理画面は空欄を '' で書くので、値が入っているときだけ「設定済み」とみなす
+  const hasValue = (key) => new RegExp(`^${key}:\\s*['"]?[^'"\\s]`, 'm').test(frontmatter[1]);
+  if (hasValue('shortUrl')) {
     if (requested.length > 0) console.log(`${name}: shortUrl が設定済みなので変更しません`);
     continue;
   }
-  if (/^redirectTo:/m.test(frontmatter[1])) continue;
+  if (hasValue('redirectTo')) continue;
+  // 下書きは公開されるまで発行しない
+  if (/^draft:\s*true\s*$/m.test(frontmatter[1])) continue;
 
   // frontmatter に slug があればそれが記事のURLになる
   const slug =
@@ -104,7 +108,8 @@ for (const name of files) {
     console.log(`${name}: ${shortUrl} を発行しました（${articleUrl}）`);
   }
 
-  const fields = `${frontmatter[1].replace(/\n+$/, '')}\nshortUrl: '${shortUrl}'`;
+  // 空の shortUrl 行があれば消してから書き足す（同じキーが2つにならないように）
+  const fields = `${frontmatter[1].replace(/^shortUrl:.*$\n?/m, '').replace(/\n+$/, '')}\nshortUrl: '${shortUrl}'`;
   await writeFile(file, source.replace(frontmatter[0], `---\n${fields}\n---`));
   updated += 1;
 }

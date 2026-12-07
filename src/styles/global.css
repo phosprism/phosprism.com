@@ -2769,6 +2769,22 @@ img {
 .event-row h3 a:hover {
   border-bottom-color: #fff;
 }
+/* 下書き（テスト環境だけに出る） */
+.draft-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+}
+.article-head .draft-badge {
+  margin: 0 0 0 12px;
+}
 /* 過ぎた年はアーカイブとして閉じる（details / summary） */
 .event-archive > summary {
   display: flex;

@@ -1,9 +1,10 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import { assertUniqueNewsSlugs, getNewsDescription, getNewsSlug } from '../utils/newsSlug';
+import { isPublished } from '../utils/drafts';
 
 export async function GET(context) {
-  const articles = await getCollection('news');
+  const articles = await getCollection('news', isPublished);
   const sortedArticles = articles.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   assertUniqueNewsSlugs(sortedArticles);
 
