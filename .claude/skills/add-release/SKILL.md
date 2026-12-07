@@ -13,7 +13,7 @@ description: Phos'Prism公式サイトに新作（CD・配信などの作品）�
 | MEDIA | `src/pages/media.astro` の `xfdVideos` / `musicVideos` | YouTube動画 |
 | NEWS | `src/content/news/` | 告知記事（add-news スキルの手順で書く） |
 
-必要に応じて、トップのスライド（`src/pages/index.astro`）やEVENTSページにも載せるかを聞く。勝手には変えない。
+必要に応じて、トップのスライド（`src/pages/index.astro`）やEVENTSページにも載せるかを聞く。勝手には変えない。EVENTSページのイベントは `src/content/events/` に1イベント1ファイルのYAML（`title`・`date`・`endDate`・`venue`・`city`・`space`・`url`）で置く。管理画面（`/admin/`）からも追加でき、開催日（複数日なら `endDate`）が過ぎると自動でFINISHEDになる。
 
 ## 1. 集める情報
 

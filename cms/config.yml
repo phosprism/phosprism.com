@@ -1,0 +1,143 @@
+# ニュースの管理画面（https://test.phosprism.com/admin/）の設定。Sveltia CMS を使う。
+# 保存すると、記事のMarkdownが GitHub の staging ブランチにコミットされ、テスト環境へ自動でデプロイされる。
+# 本番への反映は、これまでどおり staging → main のプルリクエストで行う。
+backend:
+  name: github
+  repo: phosprism/phosprism.com
+  branch: staging
+  # GitHubログインの受け渡しは functions/_middleware.ts の /auth/github で行う
+  base_url: https://test.phosprism.com
+  auth_endpoint: auth/github
+  commit_messages:
+    create: 'ニュース「{{slug}}」を追加'
+    update: 'ニュース「{{slug}}」を更新'
+    delete: 'ニュース「{{slug}}」を削除'
+    uploadMedia: 'ニュースの画像「{{path}}」を追加'
+    deleteMedia: 'ニュースの画像「{{path}}」を削除'
+
+site_url: https://test.phosprism.com
+display_url: https://test.phosprism.com
+logo_url: /assets/logo.png
+
+# 記事の画像は public/assets/news/ に置き、本文やfrontmatterからは /assets/news/ で参照する
+media_folder: public/assets/news
+public_folder: /assets/news
+
+collections:
+  - name: news
+    label: ニュース
+    label_singular: ニュース
+    description: Phos'Prism のお知らせ。Dreamy Records のアーカイブ記事はここには出ません。
+    folder: src/content/news
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    # ファイル名がURLになる（/news/{URL名}/）
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    sortable_fields: [date, title]
+    view_filters: []
+    preview_path: 'news/{{fields.slug}}/'
+    fields:
+      - name: title
+        label: タイトル
+        widget: string
+      - name: slug
+        label: URL名
+        widget: string
+        hint: 記事のURL（/news/○○/）になります。英小文字・数字・ハイフンだけで書きます（例：c110-event）。公開後は変えないでください。
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '英小文字・数字・ハイフンだけで書いてください']
+      - name: date
+        label: 日付
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+        default: '{{now}}'
+      - name: category
+        label: カテゴリー
+        widget: select
+        options: [RELEASE, EVENT, BOOTH, WEBSITE, BLOG, OTHER]
+        default: OTHER
+      - name: description
+        label: 概要
+        widget: text
+        required: false
+        hint: 一覧やSNSで共有したときに出る120字程度までの要約。空欄なら本文の先頭から自動で作られます。
+      - name: image
+        label: アイキャッチ画像
+        widget: image
+        required: false
+        hint: SNSで共有したときの画像にもなります。空欄なら、タイトル入りの画像が自動で作られます。
+      - name: showImage
+        label: 記事の先頭に画像を表示する
+        widget: boolean
+        default: true
+      - name: redirectTo
+        label: 移動先のURL
+        widget: string
+        required: false
+        hint: 告知の本体が特設サイトなどにある場合だけ入れます。一覧からも記事のURLからも、このURLへ移動します。
+      - name: shortUrl
+        label: 短縮URL
+        widget: string
+        required: false
+        hint: シェア用の短縮URLです。公開時に自動で入るので、触らないでください。
+      - name: body
+        label: 本文
+        widget: markdown
+        hint: 見出しは「見出し2」から使います。
+
+  - name: events
+    label: イベント
+    label_singular: イベント
+    description: イベントの参加情報。開催日（複数日なら最終日）が過ぎると、イベントページで自動的に FINISHED になります。
+    folder: src/content/events
+    create: true
+    delete: true
+    extension: yml
+    format: yaml
+    # ファイル名は「開催日-ランダムな文字列」で自動で決まる（URLには出ない）
+    slug: '{{fields.date}}-{{uuid_short}}'
+    identifier_field: title
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: イベント名
+        widget: string
+        hint: 例：第二十三回 博麗神社例大祭、C109
+      - name: date
+        label: 開催日
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+        hint: 複数日のイベントは初日を入れます。
+      - name: endDate
+        label: 最終日
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+        required: false
+        hint: 複数日のイベントだけ入れます。この日が過ぎると FINISHED になります。
+      - name: venue
+        label: 会場
+        widget: string
+        hint: 例：東京ビッグサイト 東展示棟
+      - name: city
+        label: 地域
+        widget: string
+        required: false
+        hint: 例：東京
+      - name: space
+        label: スペース番号
+        widget: string
+        required: false
+        hint: 決まったら入れます。例：う05ab
+      - name: url
+        label: リンク
+        widget: string
+        required: false
+        hint: イベントの公式サイトやお品書きのURL。入れるとイベント名がリンクになります。

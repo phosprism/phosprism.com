@@ -21,4 +21,23 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { news };
+// イベント参加情報。1イベント1ファイル（src/content/events/*.yml）。管理画面（cms/config.yml）からも追加できる。
+// 終わったかどうかは日付から自動で決まる（src/utils/events.ts）
+const events = defineCollection({
+  loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/events' }),
+  schema: z.object({
+    title: z.string(),
+    // 開催日。複数日のイベントは初日
+    date: z.coerce.date(),
+    // 複数日のイベントの最終日。この日が過ぎるとFINISHEDになる
+    endDate: z.coerce.date().optional(),
+    venue: z.string(),
+    city: z.string().optional(),
+    // スペース番号（例: う05ab）。決まったら書く
+    space: z.string().optional(),
+    // イベントの公式サイトやお品書きのURL
+    url: z.string().url().optional(),
+  }),
+});
+
+export const collections = { news, events };

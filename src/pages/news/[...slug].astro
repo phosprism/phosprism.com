@@ -4,6 +4,7 @@ import { getCollection, render } from 'astro:content';
 import { assertUniqueNewsSlugs, getNewsDescription, getNewsSlug } from '../../utils/newsSlug';
 import OptimizedImage from '../../components/OptimizedImage.astro';
 import { getNewsLabel } from '../../utils/newsPages';
+import { ogpImagePath } from '../../utils/ogp-images';
 
 export async function getStaticPaths() {
   const entries = await getCollection('news');
@@ -19,6 +20,13 @@ const date = entry.data.date
 const articleTitle = entry.data.title;
 const articleDescription = getNewsDescription(entry);
 const articleUrl = new URL(Astro.url.pathname, Astro.site).href;
+const isPhosPrism = getNewsLabel(entry) === 'phosprism';
+// 画像を指定していない Phos'Prism の記事（管理画面から投稿した記事など）は、
+// ビルド時に作るタイトル入りのOGP画像（src/utils/ogp-images.ts）をアイキャッチにも使う
+const generatedEyecatch =
+  isPhosPrism && !entry.data.image && entry.data.showImage
+    ? ogpImagePath(Astro.url.pathname)
+    : undefined;
 // シェア用のURL。短縮URL（npm run short-url:news で発行）があればそれを使う
 const shareUrl = entry.data.shortUrl ?? articleUrl;
 const xShareUrl = `https://x.com/intent/post?${new URLSearchParams({
@@ -36,7 +44,7 @@ const xShareUrl = `https://x.com/intent/post?${new URLSearchParams({
   image={entry.data.image}
   redirectTo={entry.data.redirectTo}
   noindex={Boolean(entry.data.redirectTo)}
-  generateOgImage={getNewsLabel(entry) === 'phosprism'}
+  generateOgImage={isPhosPrism}
 >
   <main class="article-page">
     <a class="article-back" href="/news/">← ALL NEWS</a>
@@ -56,6 +64,19 @@ const xShareUrl = `https://x.com/intent/post?${new URLSearchParams({
             src={entry.data.image}
             alt={entry.data.title}
             loading="lazy"
+          />
+        )
+      }
+      {
+        generatedEyecatch && (
+          <img
+            class="article-image"
+            src={generatedEyecatch}
+            alt={entry.data.title}
+            width="1200"
+            height="630"
+            loading="lazy"
+            decoding="async"
           />
         )
       }
