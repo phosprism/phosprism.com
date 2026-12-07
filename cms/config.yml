@@ -88,3 +88,56 @@ collections:
         label: 本文
         widget: markdown
         hint: 見出しは「見出し2」から使います。
+
+  - name: events
+    label: イベント
+    label_singular: イベント
+    description: イベントの参加情報。開催日（複数日なら最終日）が過ぎると、イベントページで自動的に FINISHED になります。
+    folder: src/content/events
+    create: true
+    delete: true
+    extension: yml
+    format: yaml
+    # ファイル名は「開催日-ランダムな文字列」で自動で決まる（URLには出ない）
+    slug: '{{fields.date}}-{{uuid_short}}'
+    identifier_field: title
+    sortable_fields: [date, title]
+    fields:
+      - name: title
+        label: イベント名
+        widget: string
+        hint: 例：第二十三回 博麗神社例大祭、C109
+      - name: date
+        label: 開催日
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+        hint: 複数日のイベントは初日を入れます。
+      - name: endDate
+        label: 最終日
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+        required: false
+        hint: 複数日のイベントだけ入れます。この日が過ぎると FINISHED になります。
+      - name: venue
+        label: 会場
+        widget: string
+        hint: 例：東京ビッグサイト 東展示棟
+      - name: city
+        label: 地域
+        widget: string
+        required: false
+        hint: 例：東京
+      - name: space
+        label: スペース番号
+        widget: string
+        required: false
+        hint: 決まったら入れます。例：う05ab
+      - name: url
+        label: リンク
+        widget: string
+        required: false
+        hint: イベントの公式サイトやお品書きのURL。入れるとイベント名がリンクになります。

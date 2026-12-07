@@ -1,5 +1,19 @@
 ---
+import { getCollection } from 'astro:content';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import {
+  formatEventDate,
+  getEventEndDate,
+  groupEventsByYear,
+  isEventFinished,
+  toJstDateString,
+} from '../utils/events';
+
+// イベントは src/content/events/*.yml（管理画面からも追加できる）。
+// 終わったかどうかはビルド時の日付で決め、見たときの日付でもう一度確かめる（下のスクリプト）
+const today = toJstDateString(new Date());
+const thisYear = Number(today.slice(0, 4));
+const years = groupEventsByYear(await getCollection('events'));
 ---
 
 <SiteLayout
@@ -9,34 +23,70 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 >
   <main class="page-shell dark-page events-page">
     <header class="page-title"><span>05 / EVENTS</span><h1>EVENTS</h1><p>イベント情報</p></header>
-    <section class="event-history">
-      <header class="event-reveal">
-        <span>2026 EVENT SCHEDULE</span><h2>THIS YEAR</h2>
-      </header>
-      <article class="event-row event-reveal event-finished">
-        <time datetime="2026-05-04"><b>5/4</b></time><div>
-          <h3>第二十三回 博麗神社例大祭</h3><p>
-            東京ビッグサイト 東展示棟 / 東京 · う05ab
-          </p>
-        </div><span class="event-status">FINISHED</span>
-      </article>
-      <article class="event-row event-reveal event-finished">
-        <time datetime="2026-08-16"><b>8/16</b></time><div>
-          <h3>C108</h3><p>東京ビッグサイト / 東京</p>
-        </div><span class="event-status">FINISHED</span>
-      </article>
-      <article class="event-row event-reveal event-finished">
-        <time datetime="2026-10-04"><b>10/4</b></time><div>
-          <h3>第十三回 博麗神社秋季例大祭</h3><p>東京ビッグサイト / 東京</p>
-          </div><span class="event-status">FINISHED</span>
-        </div>
-      </article>
-      <article class="event-row event-reveal event-finished">
-        <time datetime="2026-10-11"><b>10/11</b></time><div>
-         <h3>東方紅楼夢</h3><p>インテックス大阪 / 大阪</p>
-          </div><span class="event-status">FINISHED</span>
-        </div>
-      </article>
-    </section>
+    {
+      years.length === 0 && (
+        <section class="event-history">
+          <p class="event-empty">参加予定のイベントは、決まりしだいお知らせします。</p>
+        </section>
+      )
+    }
+    {
+      years.map(([year, entries]) => (
+        <section class="event-history">
+          <header class="event-reveal">
+            <span>{year} EVENT SCHEDULE</span>
+            <h2>{year === thisYear ? 'THIS YEAR' : year}</h2>
+          </header>
+          {entries.map((entry) => {
+            const finished = isEventFinished(entry, today);
+            const { start, end } = formatEventDate(entry);
+            const place = [entry.data.venue, entry.data.city].filter(Boolean).join(' / ');
+            return (
+              <article
+                class:list={['event-row', 'event-reveal', { 'event-finished': finished }]}
+                data-event-end={getEventEndDate(entry)}
+              >
+                <time datetime={toJstDateString(entry.data.date)}>
+                  <b>{start}</b>
+                  {end && <span>– {end}</span>}
+                </time>
+                <div>
+                  <h3>
+                    {entry.data.url ? (
+                      <a href={entry.data.url} target="_blank" rel="noopener noreferrer">
+                        {entry.data.title}
+                      </a>
+                    ) : (
+                      entry.data.title
+                    )}
+                  </h3>
+                  <p>
+                    {place}
+                    {entry.data.space && ` · ${entry.data.space}`}
+                  </p>
+                </div>
+                <span class:list={['event-status', { 'event-upcoming': !finished }]}>
+                  {finished ? 'FINISHED' : 'UPCOMING'}
+                </span>
+              </article>
+            );
+          })}
+        </section>
+      ))
+    }
   </main>
+
+  <script>
+    // ビルドしたあとにイベントの日が過ぎても、見た日の日付（日本時間）でFINISHEDにする
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+    for (const row of document.querySelectorAll<HTMLElement>('.event-row[data-event-end]')) {
+      if ((row.dataset.eventEnd ?? '') >= today) continue;
+      row.classList.add('event-finished');
+      const status = row.querySelector<HTMLElement>('.event-status');
+      if (status) {
+        status.classList.remove('event-upcoming');
+        status.textContent = 'FINISHED';
+      }
+    }
+  </script>
 </SiteLayout>
