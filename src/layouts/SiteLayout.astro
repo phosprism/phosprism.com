@@ -44,6 +44,8 @@ const navigationItems = [
   { href: '/shop/', label: 'SHOP', page: 'shop' },
   { href: '/media/', label: 'MEDIA', page: 'media' },
   { href: '/contact/', label: 'CONTACT', page: 'contact' },
+  // 管理画面（/admin/）はテスト環境にだけあるので、メニューにもテスト環境でだけ出す
+  ...(isStaging ? [{ href: '/admin/', label: 'ADMIN', page: 'admin' }] : []),
 ];
 const currentNavigationPage =
   page === 'news-detail' ? 'news' : page === 'member-detail' ? 'members' : page;
@@ -229,6 +231,15 @@ const currentPageLabel =
         <a href="/shop/"><small>06</small><strong>SHOP</strong><span>取扱ショップ</span></a>
         <a href="/media/"><small>07</small><strong>MEDIA</strong><span>動画・壁紙</span></a>
         <a href="/contact/"><small>08</small><strong>CONTACT</strong><span>お問い合わせ</span></a>
+        {
+          isStaging && (
+            <a href="/admin/">
+              <small>09</small>
+              <strong>ADMIN</strong>
+              <span>管理画面</span>
+            </a>
+          )
+        }
       </nav>
       <div class="menu-foot">
         <nav class="menu-socials" aria-label="Phos'Prism SNS">
