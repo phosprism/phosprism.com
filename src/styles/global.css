@@ -2769,6 +2769,55 @@ img {
 .event-row h3 a:hover {
   border-bottom-color: #fff;
 }
+/* 過ぎた年はアーカイブとして閉じる（details / summary） */
+.event-archive > summary {
+  display: flex;
+  align-items: end;
+  gap: 30px;
+  border-bottom: 1px solid #444;
+  padding-bottom: 25px;
+  cursor: pointer;
+  list-style: none;
+}
+.event-archive > summary::-webkit-details-marker {
+  display: none;
+}
+.event-archive > summary > span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: #c5c5c5;
+  margin-right: auto;
+  margin-bottom: 25px;
+}
+.event-archive > summary h2 {
+  font-size: clamp(2rem, 5vw, 5rem);
+  margin: 0;
+  letter-spacing: -0.05em;
+  color: #777;
+  transition: color 0.25s;
+}
+.event-archive > summary:hover h2,
+.event-archive[open] > summary h2 {
+  color: inherit;
+}
+.event-archive > summary:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 6px;
+}
+.event-archive-toggle {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: #888;
+  white-space: nowrap;
+  padding-bottom: 6px;
+}
+.event-archive-toggle::after {
+  content: 'OPEN +';
+}
+.event-archive[open] .event-archive-toggle::after {
+  content: 'CLOSE −';
+}
 .event-empty {
   font-family: 'Noto Sans JP';
   font-size: 13px;

@@ -32,51 +32,60 @@ if (!years.some(([year]) => year === scheduleYear)) years.unshift([scheduleYear,
   <main class="page-shell dark-page events-page">
     <header class="page-title"><span>05 / EVENTS</span><h1>EVENTS</h1><p>イベント情報</p></header>
     {
-      years.map(([year, entries]) => (
-        <section class="event-history">
-          <header class="event-reveal">
-            <span>{year} EVENT SCHEDULE</span>
-            <h2>{year === thisYear && year === scheduleYear ? 'THIS YEAR' : year}</h2>
-          </header>
-          {entries.length === 0 && (
-            <p class="event-empty">参加予定のイベントは、決まりしだいお知らせします。</p>
-          )}
-          {entries.map((entry) => {
-            const finished = isEventFinished(entry, today);
-            const { start, end } = formatEventDate(entry);
-            const place = [entry.data.venue, entry.data.city].filter(Boolean).join(' / ');
-            return (
-              <article
-                class:list={['event-row', 'event-reveal', { 'event-finished': finished }]}
-                data-event-end={getEventEndDate(entry)}
-              >
-                <time datetime={toJstDateString(entry.data.date)}>
-                  <b>{start}</b>
-                  {end && <span>– {end}</span>}
-                </time>
-                <div>
-                  <h3>
-                    {entry.data.url ? (
-                      <a href={entry.data.url} target="_blank" rel="noopener noreferrer">
-                        {entry.data.title}
-                      </a>
-                    ) : (
-                      entry.data.title
-                    )}
-                  </h3>
-                  <p>
-                    {place}
-                    {entry.data.space && ` · ${entry.data.space}`}
-                  </p>
-                </div>
-                <span class:list={['event-status', { 'event-upcoming': !finished }]}>
-                  {finished ? 'FINISHED' : 'UPCOMING'}
-                </span>
-              </article>
-            );
-          })}
-        </section>
-      ))
+      years.map(([year, entries]) => {
+        // 予定の年より前の年はアーカイブとして閉じておく（クリックで開く）
+        const archived = year < scheduleYear;
+        const Section = archived ? 'details' : 'section';
+        const Heading = archived ? 'summary' : 'header';
+        return (
+          <Section class:list={['event-history', { 'event-archive': archived }]}>
+            <Heading class="event-reveal">
+              <span>
+                {year} EVENT {archived ? 'ARCHIVE' : 'SCHEDULE'}
+              </span>
+              <h2>{year === thisYear && year === scheduleYear ? 'THIS YEAR' : year}</h2>
+              {archived && <small class="event-archive-toggle" aria-hidden="true" />}
+            </Heading>
+            {entries.length === 0 && (
+              <p class="event-empty">参加予定のイベントは、決まりしだいお知らせします。</p>
+            )}
+            {entries.map((entry) => {
+              const finished = isEventFinished(entry, today);
+              const { start, end } = formatEventDate(entry);
+              const place = [entry.data.venue, entry.data.city].filter(Boolean).join(' / ');
+              return (
+                <article
+                  class:list={['event-row', 'event-reveal', { 'event-finished': finished }]}
+                  data-event-end={getEventEndDate(entry)}
+                >
+                  <time datetime={toJstDateString(entry.data.date)}>
+                    <b>{start}</b>
+                    {end && <span>– {end}</span>}
+                  </time>
+                  <div>
+                    <h3>
+                      {entry.data.url ? (
+                        <a href={entry.data.url} target="_blank" rel="noopener noreferrer">
+                          {entry.data.title}
+                        </a>
+                      ) : (
+                        entry.data.title
+                      )}
+                    </h3>
+                    <p>
+                      {place}
+                      {entry.data.space && ` · ${entry.data.space}`}
+                    </p>
+                  </div>
+                  <span class:list={['event-status', { 'event-upcoming': !finished }]}>
+                    {finished ? 'FINISHED' : 'UPCOMING'}
+                  </span>
+                </article>
+              );
+            })}
+          </Section>
+        );
+      })
     }
   </main>
 
