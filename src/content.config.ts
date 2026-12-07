@@ -23,6 +23,8 @@ const news = defineCollection({
     redirectTo: optional(z.string().url()),
     // シェア用の短縮URL（scripts/shorten-news-urls.mjs が発行して書き込む）
     shortUrl: optional(z.string().url()),
+    // 下書き。true のあいだは本番に出さない（src/utils/drafts.ts）
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -42,6 +44,8 @@ const events = defineCollection({
     space: optional(z.string()),
     // イベントの公式サイトやお品書きのURL
     url: optional(z.string().url()),
+    // 下書き。true のあいだは本番に出さない（src/utils/drafts.ts）
+    draft: z.boolean().default(false),
   }),
 });
 

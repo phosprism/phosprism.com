@@ -5,9 +5,10 @@ import { assertUniqueNewsSlugs, getNewsDescription, getNewsSlug } from '../../ut
 import OptimizedImage from '../../components/OptimizedImage.astro';
 import { getNewsLabel } from '../../utils/newsPages';
 import { ogpImagePath } from '../../utils/ogp-images';
+import { isVisible } from '../../utils/drafts';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('news');
+  const entries = await getCollection('news', isVisible);
   assertUniqueNewsSlugs(entries);
   return entries.map((entry) => ({ params: { slug: getNewsSlug(entry) }, props: { entry } }));
 }
@@ -53,7 +54,7 @@ const xShareUrl = `https://x.com/intent/post?${new URLSearchParams({
         <div>
           <time datetime={entry.data.date.toISOString()}>{date}</time><span
             >{entry.data.category}</span
-          >
+          >{entry.data.draft && <small class="draft-badge">DRAFT</small>}
         </div>
         <h1>{entry.data.title}</h1>
       </header>

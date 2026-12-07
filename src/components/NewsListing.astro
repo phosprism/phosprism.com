@@ -106,7 +106,10 @@ const pageHref = (page: number) => newsListHref(label, page);
           <span class="news-index">{String(index + 1).padStart(2, '0')}</span>
           <time datetime={item.data.date.toISOString()}>{formatDate(item.data.date)}</time>
           <span class="category">{item.data.category}</span>
-          <h2>{item.data.title}</h2>
+          <h2>
+            {item.data.draft && <small class="draft-badge">DRAFT</small>}
+            {item.data.title}
+          </h2>
           <i>↗</i>
         </a>
       ))

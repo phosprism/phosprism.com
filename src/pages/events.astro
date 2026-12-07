@@ -8,12 +8,13 @@ import {
   isEventFinished,
   toJstDateString,
 } from '../utils/events';
+import { isVisible } from '../utils/drafts';
 
 // イベントは src/content/events/*.yml（管理画面からも追加できる）。
 // 終わったかどうかはビルド時の日付で決め、見たときの日付でもう一度確かめる（下のスクリプト）
 const today = toJstDateString(new Date());
 const thisYear = Number(today.slice(0, 4));
-const years = groupEventsByYear(await getCollection('events'));
+const years = groupEventsByYear(await getCollection('events', isVisible));
 
 // 今年のイベントがすべて終わったら、来年の予定を一番上に出す（予定がまだなければ「決まりしだい」と出す）
 const thisYearEntries = years.find(([year]) => year === thisYear)?.[1];
@@ -64,6 +65,7 @@ if (!years.some(([year]) => year === scheduleYear)) years.unshift([scheduleYear,
                   </time>
                   <div>
                     <h3>
+                      {entry.data.draft && <small class="draft-badge">DRAFT</small>}
                       {entry.data.url ? (
                         <a href={entry.data.url} target="_blank" rel="noopener noreferrer">
                           {entry.data.title}

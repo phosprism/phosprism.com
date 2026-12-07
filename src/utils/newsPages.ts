@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { defaultLabel, labelIds, labels, type LabelId } from '../data/labels';
 import { getNewsSlug } from './newsSlug';
+import { isVisible } from './drafts';
 
 export const articlesPerPage = 10;
 
@@ -32,7 +33,7 @@ export type NewsByLabel = Record<LabelId, CollectionEntry<'news'>[]>;
 
 /** 新しい順に並べた記事をレーベルごとに返す */
 export const getNewsByLabel = async (): Promise<NewsByLabel> => {
-  const articles = (await getCollection('news')).sort(
+  const articles = (await getCollection('news', isVisible)).sort(
     (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
   );
 
