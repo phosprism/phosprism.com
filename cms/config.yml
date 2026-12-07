@@ -9,9 +9,10 @@ backend:
   base_url: https://test.phosprism.com
   auth_endpoint: auth/github
   commit_messages:
-    create: 'ニュース「{{slug}}」を追加'
-    update: 'ニュース「{{slug}}」を更新'
-    delete: 'ニュース「{{slug}}」を削除'
+    # {{collection}} はコレクションの label_singular（ニュース／イベント）
+    create: '{{collection}}「{{slug}}」を追加'
+    update: '{{collection}}「{{slug}}」を更新'
+    delete: '{{collection}}「{{slug}}」を削除'
     uploadMedia: 'ニュースの画像「{{path}}」を追加'
     deleteMedia: 'ニュースの画像「{{path}}」を削除'
 
@@ -102,6 +103,15 @@ collections:
     slug: '{{fields.date}}-{{uuid_short}}'
     identifier_field: title
     sortable_fields: [date, title]
+    # 年ごとのフォルダ（src/content/events/2027/ など）に分け、サイドバーにツリーで出す。
+    # 年のフォルダを開いた状態で「新規作成」すると、そのフォルダに入る。新しい年は「新しいフォルダ」で作る
+    nested:
+      depth: 2
+      subfolders: false
+    meta:
+      path: {}
+    # 一覧の「編集」から表形式で複数のイベントをまとめて直し、1回のコミットで保存できる
+    bulk_edit: true
     fields:
       - name: title
         label: イベント名

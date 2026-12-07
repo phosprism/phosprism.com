@@ -26,7 +26,7 @@ const news = defineCollection({
   }),
 });
 
-// イベント参加情報。1イベント1ファイル（src/content/events/*.yml）。管理画面（cms/config.yml）からも追加できる。
+// イベント参加情報。1イベント1ファイル（src/content/events/年/*.yml）。管理画面（cms/config.yml）からも追加できる。
 // 終わったかどうかは日付から自動で決まる（src/utils/events.ts）
 const events = defineCollection({
   loader: glob({ pattern: '**/*.{yml,yaml}', base: './src/content/events' }),

@@ -114,7 +114,7 @@ shortUrl: 'https://nw.pspr.me/xxxxxxx' # 自動（デプロイ時に発行）
 
 ### イベント
 
-イベントは`src/content/events/`に1イベント1ファイルのYAMLで管理します。テスト環境の管理画面からも追加・編集できます。
+イベントは`src/content/events/年/`に1イベント1ファイルのYAMLで管理します（例：`src/content/events/2027/`）。テスト環境の管理画面からも追加・編集できます。
 
 ```yaml
 title: 第二十三回 博麗神社例大祭
@@ -213,7 +213,7 @@ Google アナリティクスのタグを共通レイアウトで読み込んで�
 src/
 ├── components/       # ニュース一覧などの共通コンポーネント
 ├── content/news/     # Markdownニュース記事（dreamy-records/ はアーカイブ）
-├── content/events/   # イベント（YAML）
+├── content/events/   # イベント（年ごとのフォルダにYAML）
 ├── data/             # レーベル・メンバー情報・旧URL転送データ
 ├── fonts/            # アイコンのサブセットフォント、OGP画像用フォント
 ├── layouts/          # 共通ヘッダー、メニュー、フッター、OGP、GA設定
