@@ -68,4 +68,28 @@ import OptimizedImage from '../components/OptimizedImage.astro';
       <a href="/members/">MEET THE MEMBERS <span>→</span></a>
     </footer>
   </main>
+
+  <script>
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+    // 途中の画像（.about-visual）をパララックスにする。画像は枠より上下に大きく置いてあり（CSS）、
+    // スクロールに合わせて枠の中でゆっくり動かす。動きを減らす設定のときは動かさない
+    gsap.registerPlugin(ScrollTrigger);
+    const visual = document.querySelector<HTMLElement>('.about-visual');
+    const image = visual?.querySelector('img');
+    if (visual && image) {
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          image,
+          { yPercent: -8 },
+          {
+            yPercent: 8,
+            ease: 'none',
+            scrollTrigger: { trigger: visual, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        );
+      });
+    }
+  </script>
 </SiteLayout>
