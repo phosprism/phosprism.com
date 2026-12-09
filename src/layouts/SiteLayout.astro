@@ -1,4 +1,5 @@
 ---
+import SocialIcon from '../components/SocialIcon.astro';
 import '../styles/global.css';
 import '../styles/icons.css';
 import OptimizedImage from '../components/OptimizedImage.astro';
@@ -191,7 +192,7 @@ const currentPageLabel =
       }
       <nav class="header-socials" aria-label="Phos'Prism SNS">
         <a href="https://x.com/phosprism" target="_blank" rel="noreferrer" aria-label="X">
-          <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+          <SocialIcon name="x" />
         </a>
         <a
           href="https://www.youtube.com/@phosprism"
@@ -199,7 +200,7 @@ const currentPageLabel =
           rel="noreferrer"
           aria-label="YouTube"
         >
-          <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+          <SocialIcon name="youtube" />
         </a>
         <a
           href="https://discord.com/invite/aTrtVQp4RQ"
@@ -207,7 +208,7 @@ const currentPageLabel =
           rel="noreferrer"
           aria-label="Discord"
         >
-          <i class="fa-brands fa-discord" aria-hidden="true"></i>
+          <SocialIcon name="discord" />
         </a>
       </nav>
       <button
@@ -244,7 +245,7 @@ const currentPageLabel =
       <div class="menu-foot">
         <nav class="menu-socials" aria-label="Phos'Prism SNS">
           <a href="https://x.com/phosprism" target="_blank" rel="noreferrer" aria-label="X">
-            <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+            <SocialIcon name="x" />
           </a>
           <a
             href="https://www.youtube.com/@phosprism"
@@ -252,7 +253,7 @@ const currentPageLabel =
             rel="noreferrer"
             aria-label="YouTube"
           >
-            <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+            <SocialIcon name="youtube" />
           </a>
           <a
             href="https://discord.com/invite/aTrtVQp4RQ"
@@ -260,7 +261,7 @@ const currentPageLabel =
             rel="noreferrer"
             aria-label="Discord"
           >
-            <i class="fa-brands fa-discord" aria-hidden="true"></i>
+            <SocialIcon name="discord" />
           </a>
         </nav>
         <span>© 2026 PHOS'PRISM</span>
