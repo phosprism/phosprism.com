@@ -1,0 +1,28 @@
+---
+// ヘッダーとメニューのSNSアイコン。Font Awesome のアイコンフォントは、OSや表示倍率によって
+// 丸の中で少しずれて描かれるので、同じ形のSVGを埋め込んで丸の中央に置く（CSSは .social-icon）
+import discord from '@fortawesome/fontawesome-free/svgs/brands/discord.svg?raw';
+import x from '@fortawesome/fontawesome-free/svgs/brands/x-twitter.svg?raw';
+import youtube from '@fortawesome/fontawesome-free/svgs/brands/youtube.svg?raw';
+
+const icons = { x, youtube, discord };
+
+interface Props {
+  name: keyof typeof icons;
+}
+
+// アイコン（高さ512の座標）を、幅・高さとも倍の正方形の中央に置き直す。SVGを丸の内側いっぱいに
+// 広げれば、丸の枠と同じ位置で描かれるので、表示倍率が変わってもずれない（アイコンの高さは丸の半分）
+const centered = (source: string) =>
+  source
+    .replace(/<!--[\s\S]*?-->/, '')
+    .replace(/viewBox="0 0 ([\d.]+) 512"/, (_, width) => {
+      const offset = (Number(width) - 1024) / 2;
+      return `viewBox="${offset} -256 1024 1024"`;
+    })
+    .replace('<svg ', '<svg class="social-icon" aria-hidden="true" focusable="false" ');
+
+const svg = centered(icons[Astro.props.name]);
+---
+
+<Fragment set:html={svg} />
