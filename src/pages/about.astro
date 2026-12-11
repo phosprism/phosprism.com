@@ -51,13 +51,13 @@ import OptimizedImage from '../components/OptimizedImage.astro';
     </section>
     <script is:inline>
       // 画像は最初から隠してあり（global.css）、最初にスクロールしたら表示する（上の内容が短く、開いた直後に画面の下へ画像が少し見えてしまうため）。
-      // 途中で再読み込みしたときなど、すでにスクロールされていればすぐ表示する
+      // 一番上まで戻ったらまた隠す。途中で再読み込みしたときなど、すでにスクロールされていればすぐ表示する
       (() => {
         const visual = document.currentScript?.previousElementSibling;
         if (!visual) return;
-        const show = () => visual.classList.add('is-shown');
-        if (window.scrollY > 0) show();
-        else window.addEventListener('scroll', show, { once: true, passive: true });
+        const update = () => visual.classList.toggle('is-shown', window.scrollY > 0);
+        update();
+        window.addEventListener('scroll', update, { passive: true });
       })();
     </script>
 
