@@ -36,15 +36,18 @@ import OptimizedImage from '../components/OptimizedImage.astro';
       </div>
     </section>
 
-    <section class="about-visual about-reveal">
-      <OptimizedImage
-        src="/assets/phosprism header.png"
-        alt="Phos'Prism作品アートワーク"
-        loading="lazy"
-        widths={[640, 960, 1280]}
-        sizes="(max-width: 767px) calc(100vw - 48px), 1280px"
-      />
-      <p>PHOS'PRISM<br />EST. 2026</p>
+    <!-- 画像は画面に固定し、この枠の中だけ見せる。スクロールで下から現れ、次の内容が上に重なって隠れる（global.css） -->
+    <section class="about-visual">
+      <div class="about-visual-media">
+        <OptimizedImage
+          src="/assets/phosprism header.png"
+          alt="Phos'Prism作品アートワーク"
+          loading="lazy"
+          widths={[640, 960, 1280, 1980]}
+          sizes="100vw"
+        />
+      </div>
+      <p class="about-reveal">PHOS'PRISM<br />EST. 2026</p>
     </section>
 
     <section class="about-legal about-reveal">
@@ -69,27 +72,4 @@ import OptimizedImage from '../components/OptimizedImage.astro';
     </footer>
   </main>
 
-  <script>
-    import gsap from 'gsap';
-    import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-    // 途中の画像（.about-visual）をパララックスにする。画像は枠より上下に大きく置いてあり（CSS）、
-    // スクロールに合わせて枠の中でゆっくり動かす。動きを減らす設定のときは動かさない
-    gsap.registerPlugin(ScrollTrigger);
-    const visual = document.querySelector<HTMLElement>('.about-visual');
-    const image = visual?.querySelector('img');
-    if (visual && image) {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          image,
-          { yPercent: -8 },
-          {
-            yPercent: 8,
-            ease: 'none',
-            scrollTrigger: { trigger: visual, start: 'top bottom', end: 'bottom top', scrub: true },
-          },
-        );
-      });
-    }
-  </script>
 </SiteLayout>

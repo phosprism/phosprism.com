@@ -2500,20 +2500,35 @@ img {
 }
 .about-visual {
   position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+  height: 100svh;
   margin: 0 -6vw;
 }
-.about-visual img {
-  /* パララックス用に枠より上下12%ずつ大きくし、はみ出た分は隠す（about.astro のスクリプトで動かす） */
+.about-visual-media {
+  /* 中の画像を画面に固定しても、この枠の外には出さない（clip は古いSafari向け、clip-path は今のブラウザ向け） */
   position: absolute;
-  top: -12%;
-  left: 0;
+  inset: 0;
+  overflow: hidden;
+  clip: rect(0 auto auto 0);
+  clip-path: inset(0);
+}
+.about-visual img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 124%;
+  height: 100%;
   object-fit: cover;
   filter: grayscale(1) brightness(0.55);
-  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 画像を画面に固定する。枠が下から上がってくると画像が現れ、続く内容の背景が上に重なって隠れる */
+  .about-visual img {
+    position: fixed;
+    inset: auto;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    height: 100lvh;
+  }
 }
 .about-visual p {
   position: absolute;
@@ -2601,7 +2616,6 @@ img {
     font-size: 13px;
   }
   .about-visual {
-    aspect-ratio: 16 / 9;
     margin: 0 -20px;
   }
   .about-visual p {
