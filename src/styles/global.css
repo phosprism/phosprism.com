@@ -2618,6 +2618,7 @@ img {
   .about-visual p {
     align-items: flex-start;
     padding-top: 64svh;
+    font-size: clamp(2.5rem, 11vw, 4rem);
   }
   .about-visual img {
     transform-origin: 50% 32%;
