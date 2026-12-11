@@ -2532,6 +2532,8 @@ img {
     left: 0;
     height: 100vh;
     height: 100lvh;
+    /* 初回スクロールのズーム（about.astro）で寄る中心。顔のあたり */
+    transform-origin: 62% 40%;
   }
 }
 .about-scroll-cue {
@@ -2608,6 +2610,25 @@ img {
     width: 100%;
     height: 100vh;
     height: 100svh;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  /* 縦長の画面（スマホ用の画像を使うとき）は、顔にかからないよう顔の下（画像の高さの64%あたり）に置く。
+     スマホ用の画像は画面の高さに合わせて表示されるので、どのサイズでも同じ位置になる */
+  .about-visual p {
+    align-items: flex-start;
+    padding-top: 64svh;
+  }
+  .about-visual img {
+    transform-origin: 50% 32%;
+  }
+}
+@media (max-aspect-ratio: 3/4) and (prefers-reduced-motion: no-preference) {
+  .about-visual p {
+    height: 100vh;
+    height: 100lvh;
+    padding-top: 64vh;
+    padding-top: 64lvh;
   }
 }
 .about-legal {
@@ -2691,7 +2712,8 @@ img {
     margin: 0 -20px;
   }
   .about-visual p {
-    padding: 0 20px;
+    padding-right: 20px;
+    padding-left: 20px;
   }
   .about-legal {
     padding: 70px 0;
