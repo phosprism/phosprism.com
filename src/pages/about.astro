@@ -50,12 +50,14 @@ import OptimizedImage from '../components/OptimizedImage.astro';
       <p class="about-reveal">PHOS'PRISM<br />EST. 2026</p>
     </section>
     <script is:inline>
-      // 開いた直後は画像を隠しておき、最初にスクロールしたら表示する（上の内容が短く、画面の下に画像が少し見えてしまうため）
+      // 画像は最初から隠してあり（global.css）、最初にスクロールしたら表示する（上の内容が短く、開いた直後に画面の下へ画像が少し見えてしまうため）。
+      // 途中で再読み込みしたときなど、すでにスクロールされていればすぐ表示する
       (() => {
         const visual = document.currentScript?.previousElementSibling;
-        if (!visual || window.scrollY > 0) return;
-        visual.classList.add('is-waiting');
-        window.addEventListener('scroll', () => visual.classList.remove('is-waiting'), { once: true, passive: true });
+        if (!visual) return;
+        const show = () => visual.classList.add('is-shown');
+        if (window.scrollY > 0) show();
+        else window.addEventListener('scroll', show, { once: true, passive: true });
       })();
     </script>
 

@@ -2532,8 +2532,8 @@ img {
   .about-visual > * {
     transition: opacity 0.6s ease;
   }
-  /* 最初にスクロールするまで隠す（about.astro のスクリプトが付け外しする） */
-  .about-visual.is-waiting > * {
+  /* 最初にスクロールするまで隠す（about.astro のスクリプトが is-shown を付ける）。JSが動かないときは隠さない */
+  .js .about-visual:not(.is-shown) > * {
     opacity: 0;
   }
 }
