@@ -1366,8 +1366,15 @@ img {
   overflow: hidden;
   isolation: isolate;
 }
+/* 「INTO」の I と N は字間を詰めると1本の線に見えて読みにくいので、I の後ろだけ少し空ける（トップとABOUT共通） */
+.hero-catchphrase .catchphrase-i,
+.about-en .catchphrase-i {
+  display: inline;
+  margin: 0 0.07em 0 0;
+}
 .hero-catchphrase-text {
   display: block;
+  white-space: nowrap;
   opacity: 0;
   animation: hero-catchphrase-reveal 0.01s 0.83s forwards;
 }
@@ -2447,9 +2454,13 @@ img {
   padding-bottom: 0;
 }
 .about-lead {
+  /* 開いた直後の画面をこの部分で埋め、下の画像（.about-visual）が見えないようにする。150px はページ上の余白 */
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-content: start;
   gap: 8vw;
+  min-height: calc(100svh - 150px);
   padding: 40px 0 130px;
 }
 .about-en {
@@ -2500,24 +2511,133 @@ img {
 }
 .about-visual {
   position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+  height: 100svh;
   margin: 0 -6vw;
 }
+.about-visual-media {
+  /* 中の画像を画面に固定しても、この枠の外には出さない（clip は古いSafari向け、clip-path は今のブラウザ向け） */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip: rect(0 auto auto 0);
+  clip-path: inset(0);
+}
 .about-visual img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   filter: grayscale(1) brightness(0.55);
 }
-.about-visual p {
+@media (prefers-reduced-motion: no-preference) {
+  /* 画像を画面に固定する。枠が下から上がってくると画像が現れ、続く内容の背景が上に重なって隠れる */
+  .about-visual img {
+    position: fixed;
+    inset: auto;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    height: 100lvh;
+    /* 初回スクロールのズーム（about.astro）で寄る中心。顔のあたり */
+    transform-origin: 62% 40%;
+  }
+}
+.about-scroll-cue {
   position: absolute;
-  left: 6vw;
-  bottom: 5vw;
+  left: 50%;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  color: #fff;
+  pointer-events: none;
+}
+.about-scroll-cue span {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+}
+.about-scroll-cue i {
+  position: relative;
+  width: 1px;
+  height: 48px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.25);
+}
+.about-scroll-cue i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-scroll-cue i::after {
+    animation: about-scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}
+@keyframes about-scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+.about-visual p {
+  /* 上下は真ん中、左右は左寄せ（下端だとスマホのブラウザのツールバーに隠れるため） */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 6vw;
   font-size: clamp(2rem, 5vw, 5rem);
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.05em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 文字も画像と一緒に画面に固定する。上下の真ん中は、ツールバーを除いた画面の高さ（svh）で決める */
+  .about-visual p {
+    position: fixed;
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  /* 縦長の画面（スマホ用の画像を使うとき）は、顔にかからないよう顔の下（画像の高さの64%あたり）に置く。
+     スマホ用の画像は画面の高さに合わせて表示されるので、どのサイズでも同じ位置になる */
+  .about-visual p {
+    align-items: flex-start;
+    padding-top: 64svh;
+    font-size: clamp(2.5rem, 11vw, 4rem);
+  }
+  .about-visual img {
+    transform-origin: 50% 32%;
+  }
+}
+@media (max-aspect-ratio: 3/4) and (prefers-reduced-motion: no-preference) {
+  .about-visual p {
+    height: 100vh;
+    height: 100lvh;
+    padding-top: 64vh;
+    padding-top: 64lvh;
+  }
 }
 .about-legal {
   display: flex;
@@ -2583,7 +2703,8 @@ img {
 @media (max-width: 760px) {
   .about-lead {
     grid-template-columns: 1fr;
-    padding: 20px 0 75px;
+    min-height: calc(100svh - 115px);
+    padding: 20px 0 110px;
     gap: 55px;
   }
   .about-en {
@@ -2596,12 +2717,11 @@ img {
     font-size: 13px;
   }
   .about-visual {
-    aspect-ratio: 16 / 9;
     margin: 0 -20px;
   }
   .about-visual p {
-    left: 20px;
-    bottom: 25px;
+    padding-right: 20px;
+    padding-left: 20px;
   }
   .about-legal {
     padding: 70px 0;

@@ -18,7 +18,7 @@ import OptimizedImage from '../components/OptimizedImage.astro';
     <section class="about-lead">
       <p class="about-en" aria-label="INTO THE LIGHT." data-markdown-text="INTO THE LIGHT.">
         <span class="hero-catchphrase-line hero-catchphrase-line-beyond">
-          <span class="hero-catchphrase-text">I NTO</span>
+          <span class="hero-catchphrase-text"><span class="catchphrase-i">I</span>NTO</span>
         </span><br />
         <span class="hero-catchphrase-line hero-catchphrase-line-the">
           <span class="hero-catchphrase-text">THE</span>
@@ -34,17 +34,26 @@ import OptimizedImage from '../components/OptimizedImage.astro';
           （Vocal）、ジャンク大好き人間（Staff）、ナオノット（Staff）による7人組サークル。
         </p>
       </div>
+      <!-- 開いた直後の画面の下に出す、スクロールを促す印 -->
+      <div class="about-scroll-cue" aria-hidden="true">
+        <span>SCROLL</span>
+        <i></i>
+      </div>
     </section>
 
-    <section class="about-visual about-reveal">
-      <OptimizedImage
-        src="/assets/phosprism header.png"
-        alt="Phos'Prism作品アートワーク"
-        loading="lazy"
-        widths={[640, 960, 1280]}
-        sizes="(max-width: 767px) calc(100vw - 48px), 1280px"
-      />
-      <p>PHOS'PRISM<br />EST. 2026</p>
+    <!-- 画像と文字は画面に固定し、この枠の中だけ見せる。スクロールで下から現れ、次の内容が上に重なって隠れる（global.css） -->
+    <section class="about-visual">
+      <div class="about-visual-media">
+        <OptimizedImage
+          src="/assets/phosprism header.png"
+          mobileSrc="/assets/phosprism header mobile.png"
+          alt="Phos'Prism作品アートワーク"
+          loading="lazy"
+          widths={[640, 960, 1280, 1980]}
+          sizes="100vw"
+        />
+        <p>PHOS'PRISM<br />EST. 2026</p>
+      </div>
     </section>
 
     <section class="about-legal about-reveal">
@@ -68,4 +77,39 @@ import OptimizedImage from '../components/OptimizedImage.astro';
       <a href="/members/">MEET THE MEMBERS <span>→</span></a>
     </footer>
   </main>
+
+  <script>
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+    // 初回だけのズーム: 画像が現れ始めたときは大きく寄っておき、スクロールに合わせて引いていく。
+    // 画像が画面いっぱいに出きったところで等倍になり、その後は二度と寄らない（ページを読み込み直すまで）
+    gsap.registerPlugin(ScrollTrigger);
+    const visual = document.querySelector<HTMLElement>('.about-visual');
+    const image = visual?.querySelector('img');
+    if (visual && image) {
+      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+        const zoom = gsap.fromTo(
+          image,
+          { scale: 2.4 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: visual,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+              onUpdate: (self) => {
+                if (self.progress < 1) return;
+                self.kill();
+                zoom.kill();
+                gsap.set(image, { scale: 1 });
+              },
+            },
+          },
+        );
+      });
+    }
+  </script>
 </SiteLayout>
