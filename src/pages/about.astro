@@ -50,13 +50,17 @@ import OptimizedImage from '../components/OptimizedImage.astro';
       </div>
       <p class="about-reveal">PHOS'PRISM<br />EST. 2026</p>
     </section>
+    <!-- 一番上にいる間だけ、画面の下にスクロールを促す印を出す -->
+    <div class="about-scroll-cue" aria-hidden="true">
+      <span>SCROLL</span>
+      <i></i>
+    </div>
     <script is:inline>
-      // 画像は最初から隠してあり（global.css）、最初にスクロールしたら表示する（上の内容が短く、開いた直後に画面の下へ画像が少し見えてしまうため）。
-      // 一番上まで戻ったらまた隠す。途中で再読み込みしたときなど、すでにスクロールされていればすぐ表示する
+      // 少しでもスクロールしたら印を消し、一番上に戻ったらまた出す
       (() => {
-        const visual = document.currentScript?.previousElementSibling;
-        if (!visual) return;
-        const update = () => visual.classList.toggle('is-shown', window.scrollY > 0);
+        const cue = document.currentScript?.previousElementSibling;
+        if (!cue) return;
+        const update = () => cue.classList.toggle('is-hidden', window.scrollY > 0);
         update();
         window.addEventListener('scroll', update, { passive: true });
       })();

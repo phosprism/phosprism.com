@@ -2529,12 +2529,61 @@ img {
     height: 100vh;
     height: 100lvh;
   }
-  .about-visual > * {
-    transition: opacity 0.6s ease;
+}
+.about-scroll-cue {
+  /* 一番上にいる間だけ画面の下に出す印（about.astro のスクリプトが is-hidden を付け外しする） */
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  color: #fff;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.about-scroll-cue.is-hidden {
+  opacity: 0;
+}
+.about-scroll-cue span {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+}
+.about-scroll-cue i {
+  position: relative;
+  width: 1px;
+  height: 48px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.25);
+}
+.about-scroll-cue i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-scroll-cue i::after {
+    animation: about-scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   }
-  /* 一番上にいる間は隠す（about.astro のスクリプトがスクロール位置に合わせて is-shown を付け外しする）。JSが動かないときは隠さない */
-  .js .about-visual:not(.is-shown) > * {
-    opacity: 0;
+}
+@keyframes about-scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
   }
 }
 .about-visual p {
