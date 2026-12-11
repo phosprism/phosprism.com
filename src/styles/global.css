@@ -2585,9 +2585,15 @@ img {
   }
 }
 .about-visual p {
+  /* 枠の真ん中に置く（下端だとスマホのブラウザのツールバーに隠れるため） */
   position: absolute;
-  left: 6vw;
-  bottom: 5vw;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
   font-size: clamp(2rem, 5vw, 5rem);
   font-weight: 900;
   line-height: 0.9;
@@ -2672,10 +2678,6 @@ img {
   }
   .about-visual {
     margin: 0 -20px;
-  }
-  .about-visual p {
-    left: 20px;
-    bottom: 25px;
   }
   .about-legal {
     padding: 70px 0;
