@@ -50,6 +50,8 @@ const slides: { src: string; mobile?: string }[] = [
         </span>
       </h1>
     </div>
+    <!-- スクロールしようとした人に、ほかのページへはメニューから進むことを伝える印（スマホなどメニューボタンが出る幅だけ） -->
+    <div class="home-menu-hint" aria-hidden="true"><i></i><span>MENU</span></div>
   </main>
 
   <script>
@@ -125,6 +127,67 @@ const slides: { src: string; mobile?: string }[] = [
     };
 
     startSlideshow();
+
+    // トップページはスクロールしないので、スクロールしようとしたらハンバーガーメニューへ案内する
+    const menuButton = document.querySelector<HTMLButtonElement>('.menu-button');
+    const menuHint = document.querySelector<HTMLElement>('.home-menu-hint');
+    const hintSeconds = 3.2;
+    let hideHintTimer: number | undefined;
+    let touchStartY: number | undefined;
+
+    const hideMenuHint = () => {
+      window.clearTimeout(hideHintTimer);
+      hideHintTimer = undefined;
+      menuHint?.classList.remove('is-visible');
+      menuButton?.classList.remove('is-hinted');
+    };
+    const showMenuHint = () => {
+      if (!menuButton || !menuHint || hideHintTimer !== undefined) return;
+      // メニューボタンが出ていない幅（PCのナビゲーション表示）や、メニューを開いているときは出さない
+      if (getComputedStyle(menuButton).display === 'none') return;
+      if (menuButton.getAttribute('aria-expanded') === 'true') return;
+      // ボタンの真下に置く
+      const rect = menuButton.getBoundingClientRect();
+      menuHint.style.setProperty('--hint-x', `${rect.right - 17}px`);
+      menuHint.style.setProperty('--hint-top', `${rect.bottom + 8}px`);
+      menuHint.classList.add('is-visible');
+      menuButton.classList.add('is-hinted');
+      hideHintTimer = window.setTimeout(hideMenuHint, hintSeconds * 1000);
+    };
+
+    window.addEventListener(
+      'wheel',
+      (event) => {
+        if (Math.abs(event.deltaY) > 4) showMenuHint();
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      'touchstart',
+      (event) => {
+        touchStartY = event.touches[0]?.clientY;
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      'touchmove',
+      (event) => {
+        const y = event.touches[0]?.clientY;
+        if (touchStartY !== undefined && y !== undefined && Math.abs(y - touchStartY) > 30)
+          showMenuHint();
+      },
+      { passive: true },
+    );
+    window.addEventListener('keydown', (event) => {
+      if (
+        ['ArrowDown', 'PageDown', 'End', ' '].includes(event.key) &&
+        event.target === document.body
+      )
+        showMenuHint();
+    });
+    menuButton?.addEventListener('click', hideMenuHint);
+
+    window.addEventListener('pagehide', hideMenuHint);
     window.addEventListener('pagehide', stopSlideshow);
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) startSlideshow();

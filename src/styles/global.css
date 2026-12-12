@@ -2547,6 +2547,92 @@ img {
     transform-origin: 62% 40%;
   }
 }
+/* トップページでスクロールしようとしたときに、メニューボタンの下に出す案内（index.astro） */
+.home-menu-hint {
+  position: fixed;
+  z-index: 60;
+  top: var(--hint-top, 80px);
+  left: var(--hint-x, calc(100% - 37px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    visibility 0s linear 0.35s;
+  pointer-events: none;
+}
+.home-menu-hint.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.home-menu-hint span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
+/* ボタンへ向かって上へ伸びる線。ABOUTのSCROLLの印と同じ動き */
+.home-menu-hint i {
+  position: relative;
+  width: 1px;
+  height: 36px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+.home-menu-hint i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-menu-hint.is-visible i::after {
+    animation: home-menu-hint 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .menu-button.is-hinted i {
+    animation: home-menu-hint-button 1.4s ease-in-out infinite;
+  }
+  .menu-button.is-hinted i:nth-of-type(2) {
+    animation-delay: 0.08s;
+  }
+  .menu-button.is-hinted i:nth-of-type(3) {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes home-menu-hint {
+  0% {
+    transform: translateY(100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+/* 3本線を順に少し縮めて、押せるボタンだと気づかせる */
+@keyframes home-menu-hint-button {
+  0%,
+  60%,
+  100% {
+    scale: 1 1;
+  }
+  30% {
+    scale: 0.55 1;
+  }
+}
 .about-scroll-cue {
   position: absolute;
   left: 50%;
