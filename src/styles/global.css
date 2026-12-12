@@ -2461,7 +2461,11 @@ img {
   align-content: start;
   gap: 8vw;
   min-height: calc(100svh - 150px);
+  /* iOS Safari はアドレスバーの下にもページが透けて見えるので、バーが出ている状態（svh）ではなく
+     バーの裏まで含めた高さ（lvh）で埋める。lvh が使えないブラウザは上の svh のまま */
+  min-height: calc(100lvh - 150px);
   padding: 40px 0 130px;
+  padding-bottom: calc(130px + 100lvh - 100svh);
 }
 .about-en {
   font-size: clamp(2.5rem, 5.8vw, 6.5rem);
@@ -2543,10 +2547,98 @@ img {
     transform-origin: 62% 40%;
   }
 }
+/* トップページでスクロールしようとしたときに、メニューボタンの下に出す案内（index.astro） */
+.home-menu-hint {
+  position: fixed;
+  z-index: 60;
+  top: var(--hint-top, 80px);
+  left: var(--hint-x, calc(100% - 37px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease,
+    visibility 0s linear 0.35s;
+  pointer-events: none;
+}
+.home-menu-hint.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.home-menu-hint span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+}
+/* ボタンへ向かって上へ伸びる線。ABOUTのSCROLLの印と同じ動き */
+.home-menu-hint i {
+  position: relative;
+  width: 1px;
+  height: 36px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+.home-menu-hint i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-menu-hint.is-visible i::after {
+    animation: home-menu-hint 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .menu-button.is-hinted i {
+    animation: home-menu-hint-button 1.4s ease-in-out infinite;
+  }
+  .menu-button.is-hinted i:nth-of-type(2) {
+    animation-delay: 0.08s;
+  }
+  .menu-button.is-hinted i:nth-of-type(3) {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes home-menu-hint {
+  0% {
+    transform: translateY(100%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+/* 3本線を順に少し縮めて、押せるボタンだと気づかせる */
+@keyframes home-menu-hint-button {
+  0%,
+  60%,
+  100% {
+    scale: 1 1;
+  }
+  30% {
+    scale: 0.55 1;
+  }
+}
 .about-scroll-cue {
   position: absolute;
   left: 50%;
   bottom: 24px;
+  /* .about-lead を lvh まで伸ばした分（アドレスバーの高さ）だけ上げ、開いた直後の画面に収める */
+  bottom: calc(24px + 100lvh - 100svh);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2704,7 +2796,9 @@ img {
   .about-lead {
     grid-template-columns: 1fr;
     min-height: calc(100svh - 115px);
+    min-height: calc(100lvh - 115px);
     padding: 20px 0 110px;
+    padding-bottom: calc(110px + 100lvh - 100svh);
     gap: 55px;
   }
   .about-en {
