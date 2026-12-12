@@ -2461,7 +2461,11 @@ img {
   align-content: start;
   gap: 8vw;
   min-height: calc(100svh - 150px);
+  /* iOS Safari はアドレスバーの下にもページが透けて見えるので、バーが出ている状態（svh）ではなく
+     バーの裏まで含めた高さ（lvh）で埋める。lvh が使えないブラウザは上の svh のまま */
+  min-height: calc(100lvh - 150px);
   padding: 40px 0 130px;
+  padding-bottom: calc(130px + 100lvh - 100svh);
 }
 .about-en {
   font-size: clamp(2.5rem, 5.8vw, 6.5rem);
@@ -2547,6 +2551,8 @@ img {
   position: absolute;
   left: 50%;
   bottom: 24px;
+  /* .about-lead を lvh まで伸ばした分（アドレスバーの高さ）だけ上げ、開いた直後の画面に収める */
+  bottom: calc(24px + 100lvh - 100svh);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2704,7 +2710,9 @@ img {
   .about-lead {
     grid-template-columns: 1fr;
     min-height: calc(100svh - 115px);
+    min-height: calc(100lvh - 115px);
     padding: 20px 0 110px;
+    padding-bottom: calc(110px + 100lvh - 100svh);
     gap: 55px;
   }
   .about-en {
