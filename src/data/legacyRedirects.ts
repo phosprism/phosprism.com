@@ -296,4 +296,37 @@ export const legacyRedirects = [
     source: '/website/post-19/',
     destination: '/news/post-19/',
   },
+  // メンバーページは閉鎖したので、ABOUTへ移す（元のページは archive/members-page/ に保管）
+  {
+    source: '/members/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/myon/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/Echi-Echi_Man_Takashi/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/penerope/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/tokoyo_raika/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/kudaken/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/junkdaisuki/',
+    destination: '/about/',
+  },
+  {
+    source: '/members/naonot/',
+    destination: '/about/',
+  },
 ] as const;
