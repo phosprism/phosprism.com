@@ -39,7 +39,6 @@ const isStaging = Astro.site?.hostname === 'test.phosprism.com';
 const navigationItems = [
   { href: '/about/', label: 'ABOUT', page: 'about' },
   { href: '/news/', label: 'NEWS', page: 'news' },
-  { href: '/members/', label: 'MEMBERS', page: 'members' },
   { href: '/music/', label: 'MUSIC', page: 'music' },
   { href: '/events/', label: 'EVENTS', page: 'events' },
   { href: '/shop/', label: 'SHOP', page: 'shop' },
@@ -226,16 +225,15 @@ const currentPageLabel =
       <nav>
         <a href="/about/"><small>01</small><strong>ABOUT</strong><span>サークルについて</span></a>
         <a href="/news/"><small>02</small><strong>NEWS</strong><span>最新情報</span></a>
-        <a href="/members/"><small>03</small><strong>MEMBERS</strong><span>メンバー紹介</span></a>
-        <a href="/music/"><small>04</small><strong>MUSIC</strong><span>作品一覧</span></a>
-        <a href="/events/"><small>05</small><strong>EVENTS</strong><span>イベント情報</span></a>
-        <a href="/shop/"><small>06</small><strong>SHOP</strong><span>取扱ショップ</span></a>
-        <a href="/media/"><small>07</small><strong>MEDIA</strong><span>動画・壁紙</span></a>
-        <a href="/contact/"><small>08</small><strong>CONTACT</strong><span>お問い合わせ</span></a>
+        <a href="/music/"><small>03</small><strong>MUSIC</strong><span>作品一覧</span></a>
+        <a href="/events/"><small>04</small><strong>EVENTS</strong><span>イベント情報</span></a>
+        <a href="/shop/"><small>05</small><strong>SHOP</strong><span>取扱ショップ</span></a>
+        <a href="/media/"><small>06</small><strong>MEDIA</strong><span>動画・壁紙</span></a>
+        <a href="/contact/"><small>07</small><strong>CONTACT</strong><span>お問い合わせ</span></a>
         {
           isStaging && (
             <a href="/admin/">
-              <small>09</small>
+              <small>08</small>
               <strong>ADMIN</strong>
               <span>管理画面</span>
             </a>

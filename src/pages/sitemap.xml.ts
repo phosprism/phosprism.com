@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { members } from '../data/members';
 import { labels } from '../data/labels';
 import { assertUniqueNewsSlugs, getNewsSlug } from '../utils/newsSlug';
 import { getNewsByLabel, newsListHref, pageCount } from '../utils/newsPages';
@@ -15,7 +14,6 @@ const staticPages: SitemapEntry[] = [
   { path: '/' },
   { path: '/about/' },
   { path: '/news/' },
-  { path: '/members/' },
   { path: '/music/' },
   { path: '/events/' },
   { path: '/shop/' },
@@ -46,11 +44,7 @@ export const GET: APIRoute = async ({ site }) => {
       path: `/news/${getNewsSlug(article)}/`,
       lastmod: article.data.date,
     }));
-  const memberPages: SitemapEntry[] = members.map((member) => ({
-    path: `/members/${member.slug}/`,
-  }));
-
-  const urls = [...staticPages, ...newsPages, ...articlePages, ...memberPages]
+  const urls = [...staticPages, ...newsPages, ...articlePages]
     .map(({ path, lastmod }) => {
       const location = new URL(path, baseUrl).href;
       return `<url><loc>${location}</loc>${lastmod ? `<lastmod>${toDate(lastmod)}</lastmod>` : ''}</url>`;
