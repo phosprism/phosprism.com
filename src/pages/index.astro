@@ -167,10 +167,28 @@ const slides: { src: string; mobile?: string }[] = [
           // 保存できないブラウザでは、次に開いたときもまた出す
         }
       });
-      notice.querySelector('.home-notice-close')?.addEventListener('click', () => notice.close());
+      // 閉じるときは、消えるアニメーション（global.css の .is-closing）が終わってから閉じる
+      const closeNotice = () => {
+        if (!notice.open || notice.classList.contains('is-closing')) return;
+        if (reduceMotion) {
+          notice.close();
+          return;
+        }
+        notice.classList.add('is-closing');
+        window.setTimeout(() => {
+          notice.close();
+          notice.classList.remove('is-closing');
+        }, 360);
+      };
+      notice.querySelector('.home-notice-close')?.addEventListener('click', closeNotice);
+      // Escキーでもアニメーションしてから閉じる
+      notice.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeNotice();
+      });
       // 画像の外側（暗い部分）を押しても閉じる
       notice.addEventListener('click', (event) => {
-        if (event.target === notice) notice.close();
+        if (event.target === notice) closeNotice();
       });
     }
 

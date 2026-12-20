@@ -2701,6 +2701,53 @@ img {
   background: var(--white);
   color: var(--black);
 }
+/* 開くとき: 背景が暗くなり、画像が下から浮かび上がって、少し遅れてボタンが出る。
+   閉じるとき（.is-closing、index.astro のスクリプトが付ける）: 全体が少し沈みながら消える */
+@media (prefers-reduced-motion: no-preference) {
+  .home-notice[open]::backdrop {
+    animation: home-notice-fade 0.5s ease both;
+  }
+  .home-notice[open] .home-notice-image {
+    animation: home-notice-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+  }
+  .home-notice[open] .home-notice-actions {
+    animation: home-notice-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both;
+  }
+  .home-notice.is-closing::backdrop {
+    animation: home-notice-fade 0.36s ease reverse both;
+  }
+  .home-notice.is-closing .home-notice-inner {
+    animation: home-notice-sink 0.36s ease both;
+  }
+}
+@keyframes home-notice-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes home-notice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes home-notice-sink {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
 /* 3本線を順に少し縮めて、押せるボタンだと気づかせる */
 @keyframes home-menu-hint-button {
   0%,
