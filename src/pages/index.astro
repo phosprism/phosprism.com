@@ -54,6 +54,26 @@ const slides: { src: string; mobile?: string }[] = [
     <div class="home-menu-hint" aria-hidden="true"><i></i><span>MENU</span></div>
   </main>
 
+  <!-- サイトを開いたときに出すお知らせ（解散のお知らせ）。閉じたら同じタブでは出さない -->
+  <dialog class="home-notice" aria-label="お詫びと解散のお知らせ">
+    <div class="home-notice-inner">
+      <OptimizedImage
+        class="home-notice-image"
+        src="/assets/news/disbandment-notice.jpeg"
+        alt="お詫びと解散のお知らせ（2026年12月20日 みょん）。全文はニュースに掲載しています。"
+        loading="eager"
+        decoding="async"
+        widths={[480, 720, 960, 1192]}
+        sizes="(max-width: 760px) 90vw, 560px"
+        quality={85}
+      />
+      <div class="home-notice-actions">
+        <a class="home-notice-news" href="/news/disbandment/">ニュースを見る <span>→</span></a>
+        <button class="home-notice-close" type="button">閉じる</button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     import gsap from 'gsap';
 
@@ -127,6 +147,50 @@ const slides: { src: string; mobile?: string }[] = [
     };
 
     startSlideshow();
+
+    // サイトを開いたときにお知らせを出す。閉じたら、同じタブで開き直しても出さない
+    const notice = document.querySelector<HTMLDialogElement>('.home-notice');
+    const noticeKey = 'phosprism-notice-disbandment-closed';
+    const noticeClosed = () => {
+      try {
+        return sessionStorage.getItem(noticeKey) === '1';
+      } catch {
+        return false;
+      }
+    };
+    if (notice && !noticeClosed()) {
+      notice.showModal();
+      notice.addEventListener('close', () => {
+        try {
+          sessionStorage.setItem(noticeKey, '1');
+        } catch {
+          // 保存できないブラウザでは、次に開いたときもまた出す
+        }
+      });
+      // 閉じるときは、消えるアニメーション（global.css の .is-closing）が終わってから閉じる
+      const closeNotice = () => {
+        if (!notice.open || notice.classList.contains('is-closing')) return;
+        if (reduceMotion) {
+          notice.close();
+          return;
+        }
+        notice.classList.add('is-closing');
+        window.setTimeout(() => {
+          notice.close();
+          notice.classList.remove('is-closing');
+        }, 360);
+      };
+      notice.querySelector('.home-notice-close')?.addEventListener('click', closeNotice);
+      // Escキーでもアニメーションしてから閉じる
+      notice.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeNotice();
+      });
+      // 画像の外側（暗い部分）を押しても閉じる
+      notice.addEventListener('click', (event) => {
+        if (event.target === notice) closeNotice();
+      });
+    }
 
     // トップページはスクロールしないので、スクロールしようとしたらハンバーガーメニューへ案内する
     const menuButton = document.querySelector<HTMLButtonElement>('.menu-button');

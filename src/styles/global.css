@@ -2622,6 +2622,132 @@ img {
     transform: translateY(-100%);
   }
 }
+/* サイトを開いたときに出すお知らせのモーダル（index.astro） */
+.home-notice {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  overflow: auto;
+}
+.home-notice::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+}
+.home-notice-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  min-height: 100%;
+  justify-content: center;
+  padding: 30px 5vw;
+  pointer-events: none;
+}
+.home-notice-inner > * {
+  pointer-events: auto;
+}
+.home-notice-image {
+  display: block;
+  width: auto;
+  max-width: min(90vw, 560px);
+  height: auto;
+  max-height: calc(100svh - 140px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.home-notice-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.home-notice-actions a,
+.home-notice-actions button {
+  min-width: 150px;
+  padding: 14px 22px;
+  border: 1px solid var(--white);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+.home-notice-news {
+  background: var(--white);
+  color: var(--black);
+}
+.home-notice-news span {
+  margin-left: 10px;
+}
+.home-notice-close {
+  background: transparent;
+  color: var(--white);
+}
+.home-notice-actions a:hover,
+.home-notice-actions a:focus-visible {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.home-notice-actions button:hover,
+.home-notice-actions button:focus-visible {
+  background: var(--white);
+  color: var(--black);
+}
+/* 開くとき: 背景が暗くなり、画像が下から浮かび上がって、少し遅れてボタンが出る。
+   閉じるとき（.is-closing、index.astro のスクリプトが付ける）: 全体が少し沈みながら消える */
+@media (prefers-reduced-motion: no-preference) {
+  .home-notice[open]::backdrop {
+    animation: home-notice-fade 0.5s ease both;
+  }
+  .home-notice[open] .home-notice-image {
+    animation: home-notice-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
+  }
+  .home-notice[open] .home-notice-actions {
+    animation: home-notice-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both;
+  }
+  .home-notice.is-closing::backdrop {
+    animation: home-notice-fade 0.36s ease reverse both;
+  }
+  .home-notice.is-closing .home-notice-inner {
+    animation: home-notice-sink 0.36s ease both;
+  }
+}
+@keyframes home-notice-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes home-notice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes home-notice-sink {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
 /* 3本線を順に少し縮めて、押せるボタンだと気づかせる */
 @keyframes home-menu-hint-button {
   0%,
