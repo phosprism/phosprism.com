@@ -2622,6 +2622,85 @@ img {
     transform: translateY(-100%);
   }
 }
+/* サイトを開いたときに出すお知らせのモーダル（index.astro） */
+.home-notice {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  overflow: auto;
+}
+.home-notice::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+}
+.home-notice-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  min-height: 100%;
+  justify-content: center;
+  padding: 30px 5vw;
+  pointer-events: none;
+}
+.home-notice-inner > * {
+  pointer-events: auto;
+}
+.home-notice-image {
+  display: block;
+  width: auto;
+  max-width: min(90vw, 560px);
+  height: auto;
+  max-height: calc(100svh - 140px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.home-notice-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.home-notice-actions a,
+.home-notice-actions button {
+  min-width: 150px;
+  padding: 14px 22px;
+  border: 1px solid var(--white);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+.home-notice-news {
+  background: var(--white);
+  color: var(--black);
+}
+.home-notice-news span {
+  margin-left: 10px;
+}
+.home-notice-close {
+  background: transparent;
+  color: var(--white);
+}
+.home-notice-actions a:hover,
+.home-notice-actions a:focus-visible {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.home-notice-actions button:hover,
+.home-notice-actions button:focus-visible {
+  background: var(--white);
+  color: var(--black);
+}
 /* 3本線を順に少し縮めて、押せるボタンだと気づかせる */
 @keyframes home-menu-hint-button {
   0%,
