@@ -1,0 +1,57 @@
+---
+// 見出しの文字列を、OGP画像と同じ文節の区切り（src/utils/ogp-images.ts の titlePhrases）でだけ改行できるように出す。
+// 文節は1つずつ inline-block にするので、行に収まる文節は途中で改行されない。
+// 画面が狭く1つの文節が1行に収まらないときだけ、文節の中を文字の種類が変わる位置
+// （英字｜カタカナ｜漢字）で折り返す。ひらがなと長音・小書きの仮名の前では切らない。
+import { titlePhrases } from '../utils/ogp-images';
+
+interface Props {
+  title: string;
+}
+
+const scriptOf = (char: string) => {
+  if (/[ぁ-ゖー々〜～・、。」』）】]/.test(char)) return 'attach';
+  if (/[ァ-ヺヽヾ]/.test(char)) return 'katakana';
+  if (/\p{Script=Han}/u.test(char)) return 'kanji';
+  if (/[A-Za-z0-9'’&.\-]/.test(char)) return 'latin';
+  return 'other';
+};
+
+/** 文節の中で、収まらないときにだけ使う改行位置で分ける */
+const splitInside = (phrase: string) => {
+  const pieces: string[] = [];
+  let previous = '';
+  for (const char of phrase) {
+    const script = scriptOf(char);
+    const canBreak =
+      pieces.length > 0 &&
+      script !== 'attach' &&
+      script !== 'other' &&
+      ['latin', 'katakana', 'kanji'].includes(previous) &&
+      script !== previous;
+    if (canBreak) pieces.push(char);
+    else if (pieces.length === 0) pieces.push(char);
+    else pieces[pieces.length - 1] += char;
+    if (script !== 'attach') previous = script;
+  }
+  return pieces;
+};
+
+const phrases = titlePhrases(Astro.props.title).map(splitInside);
+---
+
+{
+  phrases.map((pieces, index) => (
+    <>
+      {index > 0 && <wbr />}
+      <span class="phrase">
+        {pieces.map((piece, pieceIndex) => (
+          <>
+            {pieceIndex > 0 && <wbr />}
+            {piece}
+          </>
+        ))}
+      </span>
+    </>
+  ))
+}

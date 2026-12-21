@@ -101,6 +101,16 @@ const joinBracketedPhrases = (phrases: string[]) => {
   return joined;
 };
 
+/**
+ * ページの見出しを、OGP画像と同じ基準で改行してよい位置ごとに分ける。
+ * 先頭の【〜】の見出しは独立したかたまりにし、「」などのかっこの中は分けない。
+ */
+export const titlePhrases = (title: string) => {
+  const label = title.match(LEADING_LABEL)?.[0].trim();
+  const body = label ? title.slice(title.indexOf(label) + label.length).trim() : title;
+  return [...(label ? [label] : []), ...joinBracketedPhrases(splitPhrases(body))];
+};
+
 /** 上下中央に置いたときの、タイトルのかたまりの上端 */
 const blockTop = (lineCount: number, fontSize: number) =>
   (HEIGHT - fontSize * LINE_HEIGHT * lineCount) / 2;

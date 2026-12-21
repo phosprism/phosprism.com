@@ -4,6 +4,7 @@ import { getNewsSlug } from '../utils/newsSlug';
 import { newsListHref } from '../utils/newsPages';
 import { labels, type LabelId } from '../data/labels';
 import LabelTree from './LabelTree.astro';
+import PhraseTitle from './PhraseTitle.astro';
 
 interface Props {
   label: LabelId;
@@ -106,9 +107,9 @@ const pageHref = (page: number) => newsListHref(label, page);
           <span class="news-index">{String(index + 1).padStart(2, '0')}</span>
           <time datetime={item.data.date.toISOString()}>{formatDate(item.data.date)}</time>
           <span class="category">{item.data.category}</span>
-          <h2>
+          <h2 class="phrase-title">
             {item.data.draft && <small class="draft-badge">DRAFT</small>}
-            {item.data.title}
+            <PhraseTitle title={item.data.title} />
           </h2>
           <i>↗</i>
         </a>
