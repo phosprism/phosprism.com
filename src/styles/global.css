@@ -2057,8 +2057,15 @@ img {
   display: inline-block;
   max-width: 100%;
 }
-.phrase-title .phrase--flow {
+/* 改行位置をスクリプトが決めた（.is-laid-out）ときと、測っているとき（.is-measuring）は、
+   文節をふつうの inline に戻し、<br class="phrase-break"> の位置でだけ改行する */
+.phrase-title.is-laid-out .phrase,
+.phrase-title.is-measuring .phrase {
   display: inline;
+}
+.phrase-title.is-measuring,
+.phrase-title.is-nowrap {
+  white-space: nowrap;
 }
 .article-image {
   display: block;
