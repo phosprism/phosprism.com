@@ -2057,6 +2057,9 @@ img {
   display: inline-block;
   max-width: 100%;
 }
+.phrase-title .phrase--flow {
+  display: inline;
+}
 .article-image {
   display: block;
   width: 100%;

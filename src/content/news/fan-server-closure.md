@@ -1,5 +1,5 @@
 ---
-title: "【重要】Phos'Prismファンサーバー閉鎖のお知らせ"
+title: "Phos'Prismファンサーバー閉鎖のお知らせ"
 date: 2026-12-21
 category: 'OTHER'
 description: "Phos'Prismの解散に伴い、Phos'Prismファンサーバーを閉鎖いたします。12月31日にメッセージの送受信を停止し、2027年1月31日にサーバーを完全に削除します。"
