@@ -1,13 +1,13 @@
 ---
-title: "Phos'Prismファンサーバー閉鎖のお知らせ"
+title: "Phos'Prism Discordファンサーバー閉鎖のお知らせ"
 date: 2026-12-21
 category: 'OTHER'
-description: "Phos'Prismの解散に伴い、Phos'Prismファンサーバーを閉鎖いたします。12月31日にメッセージの送受信を停止し、2027年1月31日にサーバーを完全に削除します。"
+description: "Phos'Prismの解散に伴い、DiscordのPhos'Prismファンサーバーを閉鎖いたします。12月31日にメッセージの送受信を停止し、2027年1月31日にサーバーを完全に削除します。"
 image: '/assets/news/fan-server-closure-ogp.png'
 showImage: true
 ---
 
-Phos'Prismの解散に伴い、Phos'Prismファンサーバーを閉鎖することとなりました。
+Phos'Prismの解散に伴い、Discordで運営しているPhos'Prismファンサーバーを閉鎖することとなりました。
 
 これまでサーバーに参加し、交流してくださった皆さまには心より感謝申し上げます。
 
