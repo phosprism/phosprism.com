@@ -1,8 +1,9 @@
 ---
 // 見出しの文字列を、OGP画像と同じ文節の区切り（src/utils/ogp-images.ts の titlePhrases）でだけ改行できるように出す。
-// 文節は1つずつ inline-block にするので、行に収まる文節は途中で改行されない。
-// 画面が狭く1つの文節が1行に収まらないときだけ、文節の中を文字の種類が変わる位置
-// （英字｜カタカナ｜漢字）で折り返す。ひらがなと長音・小書きの仮名の前では切らない。
+// 文節の中は、文字の種類が変わる位置（英字｜カタカナ｜漢字）にも改行の候補を持たせる
+// （ひらがなと長音・小書きの仮名の前では切らない）。どこで改行するかは
+// src/scripts/phrase-title.ts が、OGP画像と同じく行数が少なく長さがそろうように選ぶ。
+// スクリプトが動かないときは、文節を inline-block にして文節の途中で改行しないようにする。
 import { titlePhrases } from '../utils/ogp-images';
 
 interface Props {
@@ -48,7 +49,9 @@ const phrases = titlePhrases(Astro.props.title).map(splitInside);
         {pieces.map((piece, pieceIndex) => (
           <>
             {pieceIndex > 0 && <wbr />}
-            {piece}
+            <span class="piece" data-break={pieceIndex === 0 ? 'phrase' : 'inner'}>
+              {piece}
+            </span>
           </>
         ))}
       </span>
