@@ -2046,6 +2046,20 @@ img {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* 見出しは文節の区切り（<wbr>）でだけ改行する。基準はOGP画像と同じ（src/components/PhraseTitle.astro）。
+   1つの文節が行に収まらないときだけ、文節の中の文字の種類が変わる位置で折り返す */
+.phrase-title {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+.phrase-title .phrase {
+  display: inline-block;
+  max-width: 100%;
+}
+.phrase-title .phrase--flow {
+  display: inline;
+}
 .article-image {
   display: block;
   width: 100%;
